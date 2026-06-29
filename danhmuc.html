@@ -1,0 +1,1556 @@
+﻿<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Danh mục sản phẩm - GreenFarm</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --green-dark: #1a3b0f;
+        --green-mid: #2d5016;
+        --green-light: #4a7c2c;
+        --gold: #f0b90b;
+        --gold-light: #ffe082;
+        --gold-dark: #c79100;
+        --white: #ffffff;
+        --gray-50: #f9fafb;
+        --gray-100: #f3f4f6;
+        --gray-200: #e5e7eb;
+        --gray-300: #d1d5db;
+        --gray-600: #4b5563;
+        --gray-700: #374151;
+        --gray-800: #1f2937;
+        --red: #ef4444;
+        --blue: #3b82f6;
+        --orange: #f97316;
+        --teal: #0d9488;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+        --shadow:
+          0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+        --shadow-md:
+          0 10px 25px -5px rgba(0, 0, 0, 0.08),
+          0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        --shadow-lg: 0 20px 40px -10px rgba(0, 0, 0, 0.12);
+        --shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.2);
+        --radius-sm: 8px;
+        --radius: 12px;
+        --radius-lg: 18px;
+        --radius-xl: 24px;
+        --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        --font: "Inter", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: var(--font);
+        line-height: 1.6;
+        color: var(--gray-800);
+        background: #f8faf9;
+        -webkit-font-smoothing: antialiased;
+      }
+      /* Header */
+      header {
+        background: rgba(26, 59, 15, 0.92);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        color: white;
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        box-shadow: 0 2px 20px rgba(0, 0, 0, 0.15);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .header-container {
+        width: 96%;
+        max-width: 1700px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.8rem 0;
+      }
+      .logo {
+        font-size: 1.8rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        letter-spacing: -0.5px;
+        cursor: pointer;
+      }
+      .logo span {
+        background: var(--gold);
+        color: var(--green-dark);
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-sm);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+      }
+      nav {
+        display: flex;
+        gap: 2rem;
+        align-items: center;
+      }
+      nav a {
+        color: rgba(255, 255, 255, 0.9);
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.2s;
+        position: relative;
+        padding: 0.25rem 0;
+      }
+      nav a::after {
+        content: "";
+        position: absolute;
+        width: 0;
+        height: 2px;
+        bottom: -4px;
+        left: 0;
+        background: var(--gold);
+        transition: width 0.3s;
+        border-radius: 2px;
+      }
+      nav a:hover {
+        color: white;
+      }
+      nav a:hover::after {
+        width: 100%;
+      }
+      .cart-icon {
+        position: relative;
+        font-size: 1.5rem;
+        cursor: pointer;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 0.5rem;
+        border-radius: var(--radius-sm);
+        transition: all 0.2s;
+      }
+      .cart-icon:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: scale(1.05);
+      }
+      .cart-count {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        background: var(--red);
+        color: white;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        font-weight: 700;
+        box-shadow: 0 0 0 3px rgba(26, 59, 15, 0.9);
+      }
+      /* Breadcrumb */
+      .breadcrumb {
+        width: 96%;
+        max-width: 1700px;
+        margin: 1.5rem auto 0;
+        padding: 0;
+      }
+      .breadcrumb a {
+        color: var(--green-mid);
+        text-decoration: none;
+        font-weight: 500;
+      }
+      /* Main layout */
+      .main-container {
+        width: 96%;
+        max-width: 1700px;
+        margin: 2rem auto;
+        padding: 0;
+        display: flex;
+        gap: 32px;
+        align-items: flex-start;
+      }
+      /* Sidebar – sát trái, tinh gọn */
+      .sidebar {
+        background: white;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow);
+        padding: 1.5rem;
+        width: 280px;
+        flex-shrink: 0;
+        border: 1px solid var(--gray-100);
+        position: sticky;
+        top: 100px;
+        max-height: 80vh;
+        overflow-y: auto;
+        margin-left: -0.5rem; /* kéo sát trái hơn chút */
+      }
+      .sidebar h3 {
+        color: var(--green-dark);
+        margin-bottom: 1rem;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .category-list {
+        list-style: none;
+      }
+      .category-list li {
+        margin-bottom: 0.25rem;
+      }
+      .category-list a {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 0.8rem;
+        border-radius: var(--radius-sm);
+        color: var(--gray-700);
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.2s;
+        font-size: 0.88rem;
+      }
+      .category-list a:hover,
+      .category-list a.active {
+        background: #e8f5e9;
+        color: var(--green-dark);
+        font-weight: 600;
+      }
+      .category-list a.active {
+        background: var(--green-mid);
+        color: white;
+      }
+      .category-count {
+        margin-left: auto;
+        background: var(--gray-200);
+        color: var(--gray-700);
+        font-size: 0.7rem;
+        padding: 0.1rem 0.5rem;
+        border-radius: 50px;
+      }
+      .category-list a.active .category-count {
+        background: rgba(255, 255, 255, 0.3);
+        color: white;
+      }
+      /* Products area */
+      .products-area {
+        flex: 1;
+        min-width: 0;
+      }
+      .products-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+      .result-count {
+        color: var(--gray-600);
+        font-weight: 500;
+        font-size: 0.95rem;
+      }
+      .sort-select {
+        padding: 0.5rem 1rem;
+        border: 2px solid var(--gray-200);
+        border-radius: 50px;
+        font-family: var(--font);
+        background: white;
+        cursor: pointer;
+      }
+      /* Lưới sản phẩm – mặc định 5 cột, tự động co lại */
+      .product-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 24px;
+      }
+      @media (max-width: 1200px) {
+        .product-grid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+      @media (max-width: 992px) {
+        .product-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .sidebar {
+          width: 220px;
+          padding: 1.2rem;
+        }
+      }
+      @media (max-width: 768px) {
+        .main-container {
+          flex-direction: column;
+          padding: 0 1rem;
+        }
+        .sidebar {
+          width: 100%;
+          position: static;
+          max-height: none;
+          margin-left: 0;
+          margin-bottom: 1.5rem;
+        }
+        .product-grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 1rem;
+        }
+      }
+      @media (max-width: 500px) {
+        .product-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .product-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        transition: all 0.3s;
+        border: 1px solid var(--gray-100);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+      }
+      .product-card:hover {
+        box-shadow: var(--shadow-xl);
+        transform: translateY(-6px);
+      }
+      .product-badge {
+        position: absolute;
+        top: 0.8rem;
+        left: 0.8rem;
+        color: white;
+        padding: 0.2rem 0.7rem;
+        border-radius: 50px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        z-index: 2;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      }
+      .product-badge.hot {
+        background: var(--orange);
+      }
+      .product-badge.new {
+        background: var(--blue);
+      }
+      .product-badge.sale {
+        background: var(--red);
+      }
+      .product-badge.bio {
+        background: var(--teal);
+      }
+      .product-image {
+        height: 180px;
+        background: #f0f5ed;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        transition: transform 0.3s;
+      }
+      .product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.4s;
+      }
+      .product-card:hover .product-image img {
+        transform: scale(1.05);
+      }
+      .product-info {
+        padding: 1.2rem;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+      }
+      .product-category {
+        color: var(--gold-dark);
+        font-size: 0.7rem;
+        font-weight: 700;
+        margin-bottom: 0.4rem;
+        text-transform: uppercase;
+        display: inline-block;
+        background: #fefce8;
+        padding: 0.15rem 0.5rem;
+        border-radius: 50px;
+        align-self: flex-start;
+      }
+      .product-name {
+        font-size: 1rem;
+        color: var(--gray-800);
+        font-weight: 700;
+        margin-bottom: 0.4rem;
+        line-height: 1.3;
+      }
+      .product-description {
+        color: var(--gray-600);
+        font-size: 0.85rem;
+        margin-bottom: 0.8rem;
+        line-height: 1.4;
+        flex: 1;
+      }
+      .product-rating {
+        color: #f59e0b;
+        font-size: 0.8rem;
+        margin-bottom: 0.6rem;
+      }
+      .product-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: auto;
+      }
+      .product-price {
+        font-size: 1.3rem;
+        color: var(--green-dark);
+        font-weight: 800;
+      }
+      .product-price-unit {
+        font-size: 0.7rem;
+        color: var(--gray-600);
+      }
+      .add-to-cart {
+        background: var(--green-mid);
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.8rem;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+      }
+      .add-to-cart:hover {
+        background: var(--green-dark);
+        transform: scale(1.05);
+      }
+      /* Footer */
+      footer {
+        background: #0f2410;
+        color: #d1d5db;
+        padding: 3rem 2rem 2rem;
+        margin-top: 3rem;
+      }
+      .footer-content {
+        max-width: 1300px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 2rem;
+        margin-bottom: 2rem;
+      }
+      .footer-section h4 {
+        margin-bottom: 1rem;
+        color: var(--gold);
+      }
+      .footer-section ul {
+        list-style: none;
+      }
+      .footer-section ul li {
+        margin-bottom: 0.5rem;
+      }
+      .footer-section ul a {
+        color: #9ca3af;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: color 0.2s;
+      }
+      .footer-section ul a:hover {
+        color: var(--gold-light);
+      }
+      .footer-bottom {
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 1.5rem;
+        text-align: center;
+        color: #6b7280;
+        font-size: 0.9rem;
+      }
+      /* Modal Cart */
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 2000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.55);
+        backdrop-filter: blur(4px);
+        animation: fadeIn 0.25s;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      .modal-content {
+        background: white;
+        margin: 5% auto;
+        padding: 2rem;
+        width: 90%;
+        max-width: 550px;
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-xl);
+        max-height: 80vh;
+        overflow-y: auto;
+      }
+      .close {
+        float: right;
+        font-size: 2rem;
+        cursor: pointer;
+        color: #999;
+      }
+      .close:hover {
+        color: var(--red);
+      }
+      .cart-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 0;
+        border-bottom: 1px solid #eee;
+      }
+      .cart-total {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--green-dark);
+        text-align: right;
+        margin: 1.5rem 0;
+      }
+      .btn-remove {
+        background: #fee2e2;
+        color: var(--red);
+        border: none;
+        padding: 0.3rem 1rem;
+        border-radius: 50px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .btn-remove:hover {
+        background: var(--red);
+        color: white;
+      }
+      .btn {
+        padding: 0.8rem 2rem;
+        border-radius: 50px;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        font-family: var(--font);
+        transition: all 0.3s;
+      }
+      .btn-primary {
+        background: var(--gold);
+        color: var(--green-dark);
+        box-shadow: 0 4px 12px rgba(240, 185, 11, 0.3);
+      }
+      .btn-primary:hover {
+        background: #ffc107;
+        transform: translateY(-2px);
+      }
+      .toast {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        background: #059669;
+        color: white;
+        padding: 1rem 2rem;
+        border-radius: 50px;
+        box-shadow: var(--shadow-xl);
+        z-index: 3000;
+        animation: slideUp 0.3s;
+      }
+      @keyframes slideUp {
+        from {
+          transform: translateY(80px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+      .toast.error {
+        background: #dc2626;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-container">
+        <div class="logo" onclick="window.location.href = 'index.html'">
+          <span>🌱</span> GreenFarm
+        </div>
+        <nav>
+          <a href="index.html">Trang chủ</a>
+          <a href="danhmuc.html" style="color: var(--gold); font-weight: 600"
+            >Danh mục</a
+          >
+          <a href="index.html#contact">Liên hệ</a>
+          <span class="cart-icon" onclick="openCart()">
+            🛒
+            <span class="cart-count" id="cartCount">0</span>
+          </span>
+        </nav>
+      </div>
+    </header>
+
+    <div class="breadcrumb">
+      <a href="index.html">Trang chủ</a> / <span>Danh mục sản phẩm</span>
+    </div>
+
+    <div class="main-container">
+      <!-- Sidebar danh mục sát trái -->
+      <aside class="sidebar">
+        <h3>📂 Danh mục</h3>
+        <ul class="category-list" id="categoryList">
+          <li>
+            <a href="#" class="active" data-category=""
+              >Tất cả sản phẩm <span class="category-count">44</span></a
+            >
+          </li>
+          <li>
+            <a href="#" data-category="thuoc-tru-sau"
+              >🐛 Thuốc trừ sâu <span class="category-count">8</span></a
+            >
+          </li>
+          <li>
+            <a href="#" data-category="bao-ve-thuc-vat"
+              >🛡️ Bảo vệ thực vật <span class="category-count">7</span></a
+            >
+          </li>
+          <li>
+            <a href="#" data-category="phan-bon"
+              >💚 Phân bón <span class="category-count">9</span></a
+            >
+          </li>
+          <li>
+            <a href="#" data-category="he-thong-tuoi"
+              >💧 Hệ thống tưới <span class="category-count">3</span></a
+            >
+          </li>
+          <li>
+            <a href="#" data-category="dung-cu-lam-vuon"
+              >🪴 Dụng cụ làm vườn <span class="category-count">3</span></a
+            >
+          </li>
+          <li>
+            <a href="#" data-category="keo-cat-canh"
+              >✂️ Kéo cắt cành <span class="category-count">2</span></a
+            >
+          </li>
+          <li>
+            <a href="#" data-category="may-cat-tia-hang-rao"
+              >🌳 Máy cắt tỉa hàng rào <span class="category-count">2</span></a
+            >
+          </li>
+          <li>
+            <a href="#" data-category="binh-xit"
+              >🧴 Bình xịt <span class="category-count">2</span></a
+            >
+          </li>
+          <li>
+            <a href="#" data-category="cua-cat-canh"
+              >🪚 Cưa cắt cành <span class="category-count">2</span></a
+            >
+          </li>
+          <li>
+            <a href="#" data-category="dau-phun-nuoc"
+              >🚿 Đầu phun nước <span class="category-count">2</span></a
+            >
+          </li>
+          <li>
+            <a href="#" data-category="san-pham-nong-nghiep-khac"
+              >📦 SP nông nghiệp khác <span class="category-count">2</span></a
+            >
+          </li>
+          <li>
+            <a href="#" data-category="chau-tu-tuoi"
+              >🪴 Chậu tự tưới <span class="category-count">2</span></a
+            >
+          </li>
+          <li>
+            <a href="#" data-category="mang-phu"
+              >🛡️ Màng phủ <span class="category-count">2</span></a
+            >
+          </li>
+          <li>
+            <a href="#" data-category="dat"
+              >🏔️ Đất <span class="category-count">2</span></a
+            >
+          </li>
+          <li>
+            <a href="#" data-category="can-phun-thuoc"
+              >🔫 Cần phun thuốc <span class="category-count">2</span></a
+            >
+          </li>
+          <li>
+            <a href="#" data-category="may-thoi-la"
+              >💨 Máy thổi lá <span class="category-count">1</span></a
+            >
+          </li>
+          <li>
+            <a href="#" data-category="bec-tuoi"
+              >🌊 Béc tưới <span class="category-count">2</span></a
+            >
+          </li>
+        </ul>
+      </aside>
+
+      <!-- Khu vực sản phẩm 5 cột -->
+      <section class="products-area">
+        <div class="products-header">
+          <div class="result-count" id="resultCount">Hiển thị 44 sản phẩm</div>
+          <select class="sort-select" id="sortSelect" onchange="sortProducts()">
+            <option value="default">Sắp xếp: Mặc định</option>
+            <option value="price-asc">Giá tăng dần</option>
+            <option value="price-desc">Giá giảm dần</option>
+            <option value="name-asc">Tên A → Z</option>
+            <option value="name-desc">Tên Z → A</option>
+          </select>
+        </div>
+        <div class="product-grid" id="productGrid"></div>
+      </section>
+    </div>
+
+    <footer>
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4>🌱 GreenFarm</h4>
+          <ul>
+            <li><a href="#">Giới thiệu</a></li>
+            <li><a href="#">Tầm nhìn</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Hỗ trợ</h4>
+          <ul>
+            <li><a href="#">Hướng dẫn mua hàng</a></li>
+            <li><a href="#">Chính sách đổi trả</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Kết nối</h4>
+          <ul>
+            <li>
+              <a href="https://www.facebook.com/share/1Eg5vpxLN9/">Facebook</a>
+            </li>
+            <li><a href="https://www.youtube.com/@justelias06">Youtube</a></li>
+            <li>
+              <a
+                href="https://www.instagram.com/imtokizz251?igsh=M3NiMTlob2hseXR6"
+                >Instagram</a
+              >
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2024 GreenFarm. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <!-- Cart Modal -->
+    <div id="cartModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeCart()">&times;</span>
+        <h2 style="color: var(--green-dark)">🛒 Giỏ hàng</h2>
+        <div id="cartItems"></div>
+        <div class="cart-total">Tổng: <span id="cartTotal">0₫</span></div>
+        <button
+          class="btn btn-primary"
+          style="width: 100%"
+          onclick="window.location.href = 'cart.html'"
+        >
+          Thanh toán
+        </button>
+      </div>
+    </div>
+
+    <script>
+      // Hàm tạo URL ảnh minh họa theo danh mục
+      function getProductImageUrl(category, index) {
+        const colors = {
+          "thuoc-tru-sau": {
+            bg: "4a7c2c",
+            text: "fff",
+            label: "Thuốc trừ sâu",
+          },
+          "bao-ve-thuc-vat": { bg: "2d5016", text: "fff", label: "Bảo vệ TV" },
+          "phan-bon": { bg: "1a3b0f", text: "fff", label: "Phân bón" },
+          "he-thong-tuoi": {
+            bg: "2563eb",
+            text: "fff",
+            label: "Hệ thống tưới",
+          },
+          "dung-cu-lam-vuon": {
+            bg: "7c3aed",
+            text: "fff",
+            label: "Dụng cụ vườn",
+          },
+          "keo-cat-canh": { bg: "db2777", text: "fff", label: "Kéo cắt cành" },
+          "may-cat-tia-hang-rao": {
+            bg: "ea580c",
+            text: "fff",
+            label: "Máy tỉa",
+          },
+          "binh-xit": { bg: "0891b2", text: "fff", label: "Bình xịt" },
+          "cua-cat-canh": { bg: "4f46e5", text: "fff", label: "Cưa cành" },
+          "dau-phun-nuoc": { bg: "0d9488", text: "fff", label: "Đầu phun" },
+          "san-pham-nong-nghiep-khac": {
+            bg: "9ca3af",
+            text: "000",
+            label: "Nông nghiệp",
+          },
+          "chau-tu-tuoi": { bg: "059669", text: "fff", label: "Chậu tự tưới" },
+          "mang-phu": { bg: "b45309", text: "fff", label: "Màng phủ" },
+          dat: { bg: "78350f", text: "fff", label: "Đất" },
+          "can-phun-thuoc": { bg: "1e40af", text: "fff", label: "Cần phun" },
+          "may-thoi-la": { bg: "6d28d9", text: "fff", label: "Máy thổi" },
+          "bec-tuoi": { bg: "0e7490", text: "fff", label: "Béc tưới" },
+        };
+        const c = colors[category] || {
+          bg: "2d5016",
+          text: "fff",
+          label: "GreenFarm",
+        };
+        return `https://placehold.co/400x300/${c.bg}/${c.text}?text=${encodeURIComponent(c.label)}`;
+      }
+
+      // Dữ liệu sản phẩm (44 mục)
+      const products = [
+        {
+          id: 1,
+          name: "Thuốc trừ sâu Emamectin 5EC",
+          category: "thuoc-tru-sau",
+          price: 85000,
+          rating: "★★★★★ (124)",
+          description: "Đặc trị sâu cuốn lá, sâu tơ",
+          badge: "hot",
+          image: "images/thuoc1.jpg",
+        },
+        {
+          id: 5,
+          name: "Thuốc trừ bọ xít muỗi",
+          category: "thuoc-tru-sau",
+          price: 75000,
+          rating: "★★★★★ (112)",
+          description: "Đặc hiệu bọ xít muỗi",
+          badge: "hot",
+          image: "images/thuoc2.jpg",
+        },
+        {
+          id: 8,
+          name: "Thuốc trừ sâu Permethrin 50EC",
+          category: "thuoc-tru-sau",
+          price: 110000,
+          rating: "★★★★★ (145)",
+          description: "Phổ rộng, hiệu lực nhanh",
+          badge: "",
+          image: "images/thuoc3.jpg",
+        },
+        {
+          id: 11,
+          name: "Thuốc trừ rầy nâu Buprofezin",
+          category: "thuoc-tru-sau",
+          price: 105000,
+          rating: "★★★★☆ (93)",
+          description: "Đặc trị rầy nâu hại lúa",
+          badge: "new",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 14,
+          name: "Thuốc trừ sâu Imidacloprid 100SL",
+          category: "thuoc-tru-sau",
+          price: 135000,
+          rating: "★★★★★ (182)",
+          description: "Trừ rệp sáp, bọ trĩ",
+          badge: "hot",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 17,
+          name: "Thuốc trừ sâu Chlorpyrifos Ethyl",
+          category: "thuoc-tru-sau",
+          price: 115000,
+          rating: "★★★★☆ (97)",
+          description: "Sâu đục thân, sâu xanh",
+          badge: "",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 21,
+          name: "Thuốc trừ nhện đỏ Abamectin 3.6EC",
+          category: "thuoc-tru-sau",
+          price: 98000,
+          rating: "★★★★★ (156)",
+          description: "Đặc trị nhện đỏ",
+          badge: "",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 25,
+          name: "Thuốc trừ sâu sinh học Neem oil",
+          category: "thuoc-tru-sau",
+          price: 65000,
+          rating: "★★★★☆ (78)",
+          description: "Chiết xuất neem, an toàn",
+          badge: "bio",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 3,
+          name: "Thuốc diệt nấm Bordeaux 1%",
+          category: "bao-ve-thuc-vat",
+          price: 95000,
+          rating: "★★★★☆ (87)",
+          description: "Phòng trị nấm bệnh",
+          badge: "new",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 6,
+          name: "Chế phẩm Bacillus thuringiensis",
+          category: "bao-ve-thuc-vat",
+          price: 120000,
+          rating: "★★★★☆ (76)",
+          description: "Trừ sâu sinh học",
+          badge: "bio",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 9,
+          name: "Thuốc trừ cỏ Glyphosate 480SL",
+          category: "bao-ve-thuc-vat",
+          price: 130000,
+          rating: "★★★★☆ (89)",
+          description: "Trừ cỏ không chọn lọc",
+          badge: "sale",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 13,
+          name: "Thuốc kích kháng Acid Salicylic",
+          category: "bao-ve-thuc-vat",
+          price: 80000,
+          rating: "★★★★☆ (68)",
+          description: "Tăng sức đề kháng cây",
+          badge: "new",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 16,
+          name: "Chế phẩm nấm xanh Metarhizium",
+          category: "bao-ve-thuc-vat",
+          price: 140000,
+          rating: "★★★★☆ (82)",
+          description: "Diệt côn trùng sinh học",
+          badge: "bio",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 19,
+          name: "Thuốc trừ bệnh Mancozeb 80WP",
+          category: "bao-ve-thuc-vat",
+          price: 90000,
+          rating: "★★★★☆ (104)",
+          description: "Phổ rộng, bám dính tốt",
+          badge: "",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 23,
+          name: "Thuốc trừ tuyến trùng Ethoprophos",
+          category: "bao-ve-thuc-vat",
+          price: 175000,
+          rating: "★★★★☆ (63)",
+          description: "Xử lý đất hiệu quả",
+          badge: "sale",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 2,
+          name: "Phân NPK 16-16-16+TE",
+          category: "phan-bon",
+          price: 125000,
+          rating: "★★★★★ (98)",
+          description: "Tăng năng suất 40%",
+          badge: "",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 4,
+          name: "Phân bón lá MKP 0-52-34",
+          category: "phan-bon",
+          price: 55000,
+          rating: "★★★★★ (156)",
+          description: "Kích thích ra hoa, đậu quả",
+          badge: "",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 7,
+          name: "Phân Kali Sunfat (K2SO4)",
+          category: "phan-bon",
+          price: 95000,
+          rating: "★★★★★ (134)",
+          description: "Tăng độ ngọt quả",
+          badge: "",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 10,
+          name: "Phân hữu cơ vi sinh Trichoderma",
+          category: "phan-bon",
+          price: 70000,
+          rating: "★★★★★ (167)",
+          description: "Cải tạo đất, kháng nấm",
+          badge: "bio",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 12,
+          name: "Phân DAP 18-46-0",
+          category: "phan-bon",
+          price: 145000,
+          rating: "★★★★★ (201)",
+          description: "Lân cao cấp, phát triển rễ",
+          badge: "",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 15,
+          name: "Phân bón Canxi Bo (CaB)",
+          category: "phan-bon",
+          price: 60000,
+          rating: "★★★★☆ (115)",
+          description: "Chống nứt quả, thối đít",
+          badge: "",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 18,
+          name: "Phân NPK 20-20-15+TE tan chậm",
+          category: "phan-bon",
+          price: 160000,
+          rating: "★★★★★ (143)",
+          description: "Dinh dưỡng từ từ",
+          badge: "sale",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 20,
+          name: "Phân bón lá Amino Acid 30%",
+          category: "phan-bon",
+          price: 68000,
+          rating: "★★★★★ (178)",
+          description: "Giải độc, phục hồi cây",
+          badge: "new",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 24,
+          name: "Phân bón Ure N46 hạt đục",
+          category: "phan-bon",
+          price: 75000,
+          rating: "★★★★★ (210)",
+          description: "Đạm nguyên chất",
+          badge: "hot",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 26,
+          name: "Bộ tưới nhỏ giọt 20 cây",
+          category: "he-thong-tuoi",
+          price: 250000,
+          rating: "★★★★☆ (45)",
+          description: "Tiết kiệm nước, dễ lắp đặt",
+          badge: "",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 27,
+          name: "Ống tưới PE 16mm",
+          category: "he-thong-tuoi",
+          price: 45000,
+          rating: "★★★★☆ (67)",
+          description: "Ống mềm chịu lực",
+          badge: "",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 28,
+          name: "Bộ hẹn giờ tưới tự động",
+          category: "he-thong-tuoi",
+          price: 380000,
+          rating: "★★★★★ (89)",
+          description: "Tiết kiệm thời gian",
+          badge: "new",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 29,
+          name: "Bộ xẻng, cuốc mini",
+          category: "dung-cu-lam-vuon",
+          price: 120000,
+          rating: "★★★★★ (134)",
+          description: "Inox chắc chắn",
+          badge: "",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 30,
+          name: "Găng tay làm vườn cao cấp",
+          category: "dung-cu-lam-vuon",
+          price: 35000,
+          rating: "★★★★☆ (98)",
+          description: "Chống gai, thoáng khí",
+          badge: "hot",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 31,
+          name: "Kệ trồng cây 3 tầng",
+          category: "dung-cu-lam-vuon",
+          price: 550000,
+          rating: "★★★★☆ (56)",
+          description: "Tiết kiệm không gian",
+          badge: "",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 32,
+          name: "Kéo cắt cành lưỡi thép SK5",
+          category: "keo-cat-canh",
+          price: 185000,
+          rating: "★★★★★ (78)",
+          description: "Sắc bén, bền bỉ",
+          badge: "hot",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 33,
+          name: "Kéo cắt cành 2 tay cầm dài",
+          category: "keo-cat-canh",
+          price: 320000,
+          rating: "★★★★☆ (44)",
+          description: "Cắt cành to dễ dàng",
+          badge: "",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 34,
+          name: "Máy cắt tỉa hàng rào điện 600W",
+          category: "may-cat-tia-hang-rao",
+          price: 890000,
+          rating: "★★★★☆ (37)",
+          description: "Cắt nhanh, êm ái",
+          badge: "sale",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 35,
+          name: "Máy tỉa hàng rào chạy xăng",
+          category: "may-cat-tia-hang-rao",
+          price: 1500000,
+          rating: "★★★★★ (62)",
+          description: "Mạnh mẽ, cơ động",
+          badge: "",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 36,
+          name: "Bình xịt 5 lít",
+          category: "binh-xit",
+          price: 150000,
+          rating: "★★★★★ (215)",
+          description: "Nhẹ, dễ mang vác",
+          badge: "hot",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 37,
+          name: "Bình xịt 16 lít có quai đeo",
+          category: "binh-xit",
+          price: 280000,
+          rating: "★★★★☆ (132)",
+          description: "Dung tích lớn, bền",
+          badge: "",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 38,
+          name: "Cưa cắt cành gấp gọn",
+          category: "cua-cat-canh",
+          price: 210000,
+          rating: "★★★★☆ (54)",
+          description: "Lưỡi cưa nhập khẩu",
+          badge: "",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 39,
+          name: "Cưa cành cao cấp 3 khúc nối",
+          category: "cua-cat-canh",
+          price: 460000,
+          rating: "★★★★★ (41)",
+          description: "Với cành trên cao",
+          badge: "new",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 40,
+          name: "Đầu phun sương tự động",
+          category: "dau-phun-nuoc",
+          price: 65000,
+          rating: "★★★★☆ (88)",
+          description: "Phun đều, tiết kiệm",
+          badge: "",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 41,
+          name: "Đầu phun tia điều chỉnh",
+          category: "dau-phun-nuoc",
+          price: 85000,
+          rating: "★★★★★ (73)",
+          description: "Nhiều chế độ phun",
+          badge: "bio",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 42,
+          name: "Lưới che nắng Thái 80%",
+          category: "san-pham-nong-nghiep-khac",
+          price: 22000,
+          rating: "★★★★☆ (164)",
+          description: "Che nắng hiệu quả",
+          badge: "",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 43,
+          name: "Bẫy dính côn trùng vàng",
+          category: "san-pham-nong-nghiep-khac",
+          price: 15000,
+          rating: "★★★★★ (230)",
+          description: "Bẫy ruồi vàng, rầy",
+          badge: "hot",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 44,
+          name: "Chậu tự tưới thông minh 10L",
+          category: "chau-tu-tuoi",
+          price: 290000,
+          rating: "★★★★☆ (67)",
+          description: "Tự động cấp nước",
+          badge: "new",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 45,
+          name: "Chậu tự tưới ban công treo",
+          category: "chau-tu-tuoi",
+          price: 180000,
+          rating: "★★★★★ (89)",
+          description: "Tiện lợi, đẹp",
+          badge: "",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 46,
+          name: "Màng phủ nông nghiệp PE 2m",
+          category: "mang-phu",
+          price: 120000,
+          rating: "★★★★☆ (54)",
+          description: "Giữ ẩm, hạn chế cỏ",
+          badge: "",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 47,
+          name: "Màng phủ phân hủy sinh học",
+          category: "mang-phu",
+          price: 200000,
+          rating: "★★★★★ (38)",
+          description: "Thân thiện môi trường",
+          badge: "bio",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 48,
+          name: "Đất sạch hữu cơ 20dm3",
+          category: "dat",
+          price: 75000,
+          rating: "★★★★★ (312)",
+          description: "Giàu dinh dưỡng",
+          badge: "hot",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 49,
+          name: "Đất trồng rau ăn lá",
+          category: "dat",
+          price: 55000,
+          rating: "★★★★☆ (187)",
+          description: "Tơi xốp, đã xử lý",
+          badge: "",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 50,
+          name: "Cần phun thuốc inox 1m2",
+          category: "can-phun-thuoc",
+          price: 340000,
+          rating: "★★★★☆ (42)",
+          description: "Chịu áp lực tốt",
+          badge: "",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 51,
+          name: "Cần phun thuốc sợi carbon siêu nhẹ",
+          category: "can-phun-thuoc",
+          price: 520000,
+          rating: "★★★★★ (29)",
+          description: "Bền, nhẹ, chống ăn mòn",
+          badge: "new",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 52,
+          name: "Máy thổi lá chạy điện 750W",
+          category: "may-thoi-la",
+          price: 680000,
+          rating: "★★★★☆ (55)",
+          description: "Dọn vườn nhanh chóng",
+          badge: "sale",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 53,
+          name: "Béc tưới xoay 360°",
+          category: "bec-tuoi",
+          price: 35000,
+          rating: "★★★★★ (168)",
+          description: "Phun xa, đều",
+          badge: "",
+          image: "images/thuoc4.jpg",
+        },
+        {
+          id: 54,
+          name: "Béc tưới phun mưa cục bộ",
+          category: "bec-tuoi",
+          price: 28000,
+          rating: "★★★★☆ (92)",
+          description: "Tiết kiệm nước",
+          badge: "bio",
+          image: "images/thuoc4.jpg",
+        },
+      ];
+
+      let cart = [];
+      let currentCategory = "";
+      let currentSort = "default";
+
+      document.addEventListener("DOMContentLoaded", () => {
+        displayProducts(products);
+        document.querySelectorAll("#categoryList a").forEach((link) => {
+          link.addEventListener("click", function (e) {
+            e.preventDefault();
+            document
+              .querySelectorAll("#categoryList a")
+              .forEach((l) => l.classList.remove("active"));
+            this.classList.add("active");
+            currentCategory = this.dataset.category;
+            filterAndSort();
+          });
+        });
+      });
+
+      function displayProducts(prods) {
+        const grid = document.getElementById("productGrid");
+        grid.innerHTML = "";
+        document.getElementById("resultCount").textContent =
+          `Hiển thị ${prods.length} sản phẩm`;
+
+        prods.forEach((p, idx) => {
+          let badge = "";
+          if (p.badge === "hot")
+            badge = '<div class="product-badge hot">🔥 Bán chạy</div>';
+          else if (p.badge === "new")
+            badge = '<div class="product-badge new">✨ Mới</div>';
+          else if (p.badge === "sale")
+            badge = '<div class="product-badge sale">💥 Giá tốt</div>';
+          else if (p.badge === "bio")
+            badge = '<div class="product-badge bio">🌿 Sinh học</div>';
+
+          const card = document.createElement("div");
+          card.className = "product-card";
+          card.innerHTML = `
+                    ${badge}
+                    <div class="product-image">
+    <img src="${p.image}" alt="${p.name}" loading="lazy">
+</div>
+                    <div class="product-info">
+                        <div class="product-category">${getCatName(p.category)}</div>
+                        <div class="product-name">${p.name}</div>
+                        <div class="product-description">${p.description}</div>
+                        <div class="product-rating">⭐ ${p.rating}</div>
+                        <div class="product-footer">
+                            <div>
+                                <div class="product-price">${p.price.toLocaleString()}₫</div>
+                                <div class="product-price-unit">/sản phẩm</div>
+                            </div>
+                            <button class="add-to-cart" onclick="addToCart(${p.id})">➕ Thêm</button>
+                        </div>
+                    </div>
+                `;
+          grid.appendChild(card);
+        });
+      }
+
+      function getCatName(cat) {
+        const map = {
+          "thuoc-tru-sau": "Thuốc trừ sâu",
+          "bao-ve-thuc-vat": "Bảo vệ thực vật",
+          "phan-bon": "Phân bón",
+          "he-thong-tuoi": "Hệ thống tưới",
+          "dung-cu-lam-vuon": "Dụng cụ làm vườn",
+          "keo-cat-canh": "Kéo cắt cành",
+          "may-cat-tia-hang-rao": "Máy cắt tỉa hàng rào",
+          "binh-xit": "Bình xịt",
+          "cua-cat-canh": "Cưa cắt cành",
+          "dau-phun-nuoc": "Đầu phun nước",
+          "san-pham-nong-nghiep-khac": "SP nông nghiệp khác",
+          "chau-tu-tuoi": "Chậu tự tưới",
+          "mang-phu": "Màng phủ",
+          dat: "Đất",
+          "can-phun-thuoc": "Cần phun thuốc",
+          "may-thoi-la": "Máy thổi lá",
+          "bec-tuoi": "Béc tưới",
+        };
+        return map[cat] || "Sản phẩm";
+      }
+
+      function filterAndSort() {
+        let filtered = products.filter(
+          (p) => !currentCategory || p.category === currentCategory,
+        );
+        if (currentSort === "price-asc")
+          filtered.sort((a, b) => a.price - b.price);
+        else if (currentSort === "price-desc")
+          filtered.sort((a, b) => b.price - a.price);
+        else if (currentSort === "name-asc")
+          filtered.sort((a, b) => a.name.localeCompare(b.name));
+        else if (currentSort === "name-desc")
+          filtered.sort((a, b) => b.name.localeCompare(a.name));
+        displayProducts(filtered);
+      }
+
+      function sortProducts() {
+        currentSort = document.getElementById("sortSelect").value;
+        filterAndSort();
+      }
+
+      function addToCart(id) {
+        const product = products.find((p) => p.id === id);
+        const existing = cart.find((item) => item.id === id);
+        if (existing) existing.quantity++;
+        else cart.push({ ...product, quantity: 1 });
+        updateCartCount();
+        showToast(`✅ Đã thêm "${product.name}"`);
+      }
+
+      function updateCartCount() {
+        document.getElementById("cartCount").textContent = cart.reduce(
+          (s, i) => s + i.quantity,
+          0,
+        );
+      }
+
+      function openCart() {
+        const modal = document.getElementById("cartModal");
+        const itemsDiv = document.getElementById("cartItems");
+        itemsDiv.innerHTML = "";
+        if (cart.length === 0) {
+          itemsDiv.innerHTML =
+            '<p style="text-align:center; color:#999;">Giỏ hàng trống</p>';
+        } else {
+          cart.forEach((item) => {
+            const div = document.createElement("div");
+            div.className = "cart-item";
+            div.innerHTML = `
+                        <div><strong>${item.name}</strong><br><small>Số lượng: ${item.quantity}</small></div>
+                        <div style="text-align:right;">
+                            <div style="font-weight:700;">${(item.price * item.quantity).toLocaleString()}₫</div>
+                            <button class="btn-remove" onclick="removeFromCart(${item.id})">Xóa</button>
+                        </div>
+                    `;
+            itemsDiv.appendChild(div);
+          });
+        }
+        document.getElementById("cartTotal").textContent =
+          cart.reduce((s, i) => s + i.price * i.quantity, 0).toLocaleString() +
+          "₫";
+        modal.style.display = "block";
+      }
+
+      function closeCart() {
+        document.getElementById("cartModal").style.display = "none";
+      }
+
+      function removeFromCart(id) {
+        cart = cart.filter((i) => i.id !== id);
+        updateCartCount();
+        openCart();
+        showToast("🗑️ Đã xóa sản phẩm");
+      }
+
+      function checkout() {
+        if (cart.length === 0) return showToast("⚠️ Giỏ hàng trống", "error");
+        const total = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+        showToast(`🎉 Đơn hàng ${total.toLocaleString()}₫ thành công!`);
+        cart = [];
+        updateCartCount();
+        closeCart();
+      }
+
+      function showToast(msg, type = "success") {
+        const t = document.createElement("div");
+        t.className = `toast ${type}`;
+        t.textContent = msg;
+        document.body.appendChild(t);
+        setTimeout(() => {
+          t.style.opacity = "0";
+          setTimeout(() => t.remove(), 300);
+        }, 3000);
+      }
+
+      window.onclick = function (e) {
+        if (e.target === document.getElementById("cartModal")) closeCart();
+      };
+    </script>
+  </body>
+</html>

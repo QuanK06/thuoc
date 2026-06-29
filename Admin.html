@@ -1,0 +1,2904 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GreenFarm Admin</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f5f7fa;
+      }
+      #root {
+        min-height: 100vh;
+      }
+      .gf-sidebar-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        color: inherit;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="text/babel" data-presets="react">
+      const { useState, useEffect, useMemo, useCallback } = React;
+
+      const STORAGE_KEY = "greenfarm-db";
+
+      const STATUS_LABELS = {
+        pending: { text: "Chờ xác nhận", cls: "badge-pending" },
+        processing: { text: "Đang xử lý", cls: "badge-processing" },
+        delivered: { text: "Đã giao", cls: "badge-delivered" },
+        cancelled: { text: "Đã hủy", cls: "badge-cancelled" },
+      };
+
+      const uid = (prefix) =>
+        `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+
+      const formatVND = (n) => (Number(n) || 0).toLocaleString("vi-VN") + "₫";
+
+      const formatDate = (iso) => {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return iso;
+        return d.toLocaleDateString("vi-VN");
+      };
+
+      const seedData = () => {
+        const catFert = uid("cat");
+        const catPest = uid("cat");
+        const catBio = uid("cat");
+
+        const categories = [
+          {
+            id: catFert,
+            name: "Phân bón",
+            description: "Phân bón chuyên dụng cho cây trồng",
+            visible: true,
+          },
+          {
+            id: catPest,
+            name: "Thuốc trừ sâu",
+            description: "Các loại thuốc trừ sâu hiệu quả",
+            visible: true,
+          },
+          {
+            id: catBio,
+            name: "Bảo vệ thực vật",
+            description: "Chế phẩm sinh học bảo vệ cây trồng",
+            visible: true,
+          },
+        ];
+
+        const p1 = uid("prod");
+        const p2 = uid("prod");
+        const p3 = uid("prod");
+
+        const products = [
+          {
+            id: p1,
+            name: "Phân NPK 16-16-16",
+            categoryId: catFert,
+            price: 185000,
+            stock: 234,
+            sku: "NPK-161616",
+            description: "Phân bón NPK cân đối ba thành phần.",
+            status: "active",
+          },
+          {
+            id: p2,
+            name: "Thuốc trừ sâu Permethrin",
+            categoryId: catPest,
+            price: 135000,
+            stock: 189,
+            sku: "PEST-PERM",
+            description: "Diệt trừ sâu hại trên rau màu.",
+            status: "active",
+          },
+          {
+            id: p3,
+            name: "Chế phẩm Bacillus",
+            categoryId: catBio,
+            price: 145000,
+            stock: 156,
+            sku: "BIO-BACI",
+            description: "Vi sinh đối kháng nấm bệnh.",
+            status: "active",
+          },
+        ];
+
+        const c1 = uid("cust");
+        const c2 = uid("cust");
+        const c3 = uid("cust");
+
+        const customers = [
+          {
+            id: c1,
+            name: "Nguyễn Thành",
+            email: "thanh@email.com",
+            phone: "0912345678",
+            address: "Tây Ninh",
+            createdAt: "2024-01-02",
+          },
+          {
+            id: c2,
+            name: "Phạm Tùng",
+            email: "tung@email.com",
+            phone: "0987654321",
+            address: "Đồng Tháp",
+            createdAt: "2024-01-05",
+          },
+          {
+            id: c3,
+            name: "Lê Hằng",
+            email: "hang@email.com",
+            phone: "0934567890",
+            address: "Cần Thơ",
+            createdAt: "2024-01-08",
+          },
+        ];
+
+        const orders = [
+          {
+            id: uid("ord"),
+            customerId: c1,
+            customerName: "Nguyễn Thành",
+            phone: "0912345678",
+            items: [
+              {
+                productId: p1,
+                name: "Phân NPK 16-16-16",
+                price: 185000,
+                qty: 10,
+              },
+              {
+                productId: p3,
+                name: "Chế phẩm Bacillus",
+                price: 145000,
+                qty: 4,
+              },
+            ],
+            total: 185000 * 10 + 145000 * 4,
+            status: "delivered",
+            date: "2024-01-15",
+          },
+          {
+            id: uid("ord"),
+            customerId: c2,
+            customerName: "Phạm Tùng",
+            phone: "0987654321",
+            items: [
+              {
+                productId: p2,
+                name: "Thuốc trừ sâu Permethrin",
+                price: 135000,
+                qty: 12,
+              },
+            ],
+            total: 135000 * 12,
+            status: "processing",
+            date: "2024-01-16",
+          },
+          {
+            id: uid("ord"),
+            customerId: c3,
+            customerName: "Lê Hằng",
+            phone: "0934567890",
+            items: [
+              {
+                productId: p1,
+                name: "Phân NPK 16-16-16",
+                price: 185000,
+                qty: 6,
+              },
+              {
+                productId: p2,
+                name: "Thuốc trừ sâu Permethrin",
+                price: 135000,
+                qty: 8,
+              },
+            ],
+            total: 185000 * 6 + 135000 * 8,
+            status: "pending",
+            date: "2024-01-16",
+          },
+        ];
+
+        return { categories, products, customers, orders };
+      };
+
+      function GreenFarmAdmin() {
+        const [db, setDb] = useState(null);
+        const [loaded, setLoaded] = useState(false);
+        const [saveState, setSaveState] = useState("idle"); // idle | saving | saved | error
+        const [page, setPage] = useState("dashboard");
+        const [toasts, setToasts] = useState([]);
+        const [globalQuery, setGlobalQuery] = useState("");
+
+        /* ---------- load ---------- */
+        useEffect(() => {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              setDb(JSON.parse(raw));
+            } else {
+              setDb(seedData());
+            }
+          } catch (e) {
+            setDb(seedData());
+          } finally {
+            setLoaded(true);
+          }
+        }, []);
+
+        /* ---------- persist (debounced-ish via effect) ---------- */
+        useEffect(() => {
+          if (!loaded || !db) return;
+          let cancelled = false;
+          setSaveState("saving");
+          const t = setTimeout(() => {
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+              if (!cancelled) setSaveState("saved");
+            } catch (e) {
+              if (!cancelled) setSaveState("error");
+            }
+          }, 250);
+          return () => {
+            cancelled = true;
+            clearTimeout(t);
+          };
+        }, [db, loaded]);
+
+        const pushToast = useCallback((message, type = "success") => {
+          const id = uid("toast");
+          setToasts((t) => [...t, { id, message, type }]);
+          setTimeout(() => {
+            setToasts((t) => t.filter((x) => x.id !== id));
+          }, 3200);
+        }, []);
+
+        /* ====================== derived stats ====================== */
+        const stats = useMemo(() => {
+          if (!db) return null;
+          const { products, orders, customers } = db;
+
+          const todayStr = new Date().toISOString().slice(0, 10);
+          const ordersToday = orders.filter((o) => o.date === todayStr).length;
+
+          const now = new Date();
+          const thisMonth = now.getMonth();
+          const thisYear = now.getFullYear();
+          const lastMonthDate = new Date(thisYear, thisMonth - 1, 1);
+
+          const inMonth = (dStr, m, y) => {
+            const d = new Date(dStr);
+            return d.getMonth() === m && d.getFullYear() === y;
+          };
+
+          const salesThisMonth = orders
+            .filter(
+              (o) =>
+                o.status !== "cancelled" &&
+                inMonth(o.date, thisMonth, thisYear),
+            )
+            .reduce((s, o) => s + o.total, 0);
+          const salesLastMonth = orders
+            .filter(
+              (o) =>
+                o.status !== "cancelled" &&
+                inMonth(
+                  o.date,
+                  lastMonthDate.getMonth(),
+                  lastMonthDate.getFullYear(),
+                ),
+            )
+            .reduce((s, o) => s + o.total, 0);
+          const salesChangePct =
+            salesLastMonth > 0
+              ? Math.round(
+                  ((salesThisMonth - salesLastMonth) / salesLastMonth) * 100,
+                )
+              : null;
+
+          const newCustomersThisMonth = customers.filter((c) =>
+            inMonth(c.createdAt, thisMonth, thisYear),
+          ).length;
+          const newProductsCount = products.length;
+
+          // weekly sales (last 7 days, by weekday)
+          const dayBuckets = [0, 0, 0, 0, 0, 0, 0]; // Mon..Sun
+          orders.forEach((o) => {
+            if (o.status === "cancelled") return;
+            const d = new Date(o.date);
+            if (Number.isNaN(d.getTime())) return;
+            const diffDays = Math.floor((now - d) / 86400000);
+            if (diffDays >= 0 && diffDays < 7) {
+              let dow = d.getDay(); // 0=Sun
+              dow = dow === 0 ? 6 : dow - 1; // Mon=0..Sun=6
+              dayBuckets[dow] += o.total;
+            }
+          });
+
+          // best selling products (by qty across all non-cancelled orders)
+          const salesByProduct = {};
+          orders.forEach((o) => {
+            if (o.status === "cancelled") return;
+            o.items.forEach((it) => {
+              if (!salesByProduct[it.productId]) {
+                salesByProduct[it.productId] = {
+                  name: it.name,
+                  qty: 0,
+                  revenue: 0,
+                };
+              }
+              salesByProduct[it.productId].qty += it.qty;
+              salesByProduct[it.productId].revenue += it.qty * it.price;
+            });
+          });
+          const bestSellers = Object.values(salesByProduct)
+            .sort((a, b) => b.qty - a.qty)
+            .slice(0, 5);
+          const maxQty = bestSellers.length ? bestSellers[0].qty : 1;
+
+          // category share
+          const catTotals = {};
+          let grandTotal = 0;
+          orders.forEach((o) => {
+            if (o.status === "cancelled") return;
+            o.items.forEach((it) => {
+              const prod = products.find((p) => p.id === it.productId);
+              const catId = prod ? prod.categoryId : "unknown";
+              catTotals[catId] = (catTotals[catId] || 0) + it.qty * it.price;
+              grandTotal += it.qty * it.price;
+            });
+          });
+
+          const recentOrders = [...orders]
+            .sort((a, b) => new Date(b.date) - new Date(a.date))
+            .slice(0, 5);
+
+          return {
+            totalProducts: newProductsCount,
+            ordersToday,
+            salesThisMonth,
+            salesChangePct,
+            newCustomersThisMonth,
+            dayBuckets,
+            bestSellers,
+            maxQty,
+            catTotals,
+            grandTotal,
+            recentOrders,
+            lowStock: products.filter((p) => p.stock <= 10),
+          };
+        }, [db]);
+
+        if (!loaded || !db) {
+          return (
+            <div className="gf-loading">
+              <div className="gf-spinner" />
+              <p>Đang tải dữ liệu...</p>
+              <style>{baseStyles}</style>
+            </div>
+          );
+        }
+
+        return (
+          <div className="gf-root">
+            <style>{baseStyles}</style>
+            <Sidebar page={page} setPage={setPage} />
+            <Topbar
+              page={page}
+              globalQuery={globalQuery}
+              setGlobalQuery={setGlobalQuery}
+              saveState={saveState}
+              lowStockCount={stats.lowStock.length}
+              pushToast={pushToast}
+            />
+            <main className="gf-main">
+              {page === "dashboard" && (
+                <Dashboard stats={stats} db={db} setPage={setPage} />
+              )}
+              {page === "products" && (
+                <ProductsPage
+                  db={db}
+                  setDb={setDb}
+                  pushToast={pushToast}
+                  query={globalQuery}
+                />
+              )}
+              {page === "orders" && (
+                <OrdersPage
+                  db={db}
+                  setDb={setDb}
+                  pushToast={pushToast}
+                  query={globalQuery}
+                />
+              )}
+              {page === "customers" && (
+                <CustomersPage
+                  db={db}
+                  setDb={setDb}
+                  pushToast={pushToast}
+                  query={globalQuery}
+                />
+              )}
+              {page === "categories" && (
+                <CategoriesPage
+                  db={db}
+                  setDb={setDb}
+                  pushToast={pushToast}
+                  query={globalQuery}
+                />
+              )}
+              {page === "reports" && <ReportsPage db={db} stats={stats} />}
+              {page === "settings" && (
+                <SettingsPage db={db} setDb={setDb} pushToast={pushToast} />
+              )}
+            </main>
+            <ToastStack toasts={toasts} />
+          </div>
+        );
+      }
+
+      /* ====================== Sidebar / Topbar ====================== */
+
+      const NAV_ITEMS = [
+        { key: "dashboard", icon: "📊", label: "Dashboard" },
+        { key: "products", icon: "📦", label: "Sản phẩm" },
+        { key: "orders", icon: "📋", label: "Đơn hàng" },
+        { key: "customers", icon: "👥", label: "Khách hàng" },
+        { key: "categories", icon: "🏷️", label: "Danh mục" },
+        { key: "reports", icon: "📈", label: "Báo cáo" },
+        { key: "settings", icon: "⚙️", label: "Cài đặt" },
+      ];
+
+      const PAGE_TITLES = {
+        dashboard: "📊 Dashboard",
+        products: "📦 Quản lý sản phẩm",
+        orders: "📋 Quản lý đơn hàng",
+        customers: "👥 Quản lý khách hàng",
+        categories: "🏷️ Quản lý danh mục",
+        reports: "📈 Báo cáo & Thống kê",
+        settings: "⚙️ Cài đặt",
+      };
+
+      function Sidebar({ page, setPage }) {
+        return (
+          <nav className="gf-sidebar">
+            <a href="Admin.html" className="gf-sidebar-header">
+              <div className="gf-logo">🌱</div>
+              <div className="gf-sidebar-title">GreenFarm</div>
+            </a>
+            <div className="gf-sidebar-nav">
+              {NAV_ITEMS.map((item) => (
+                <button
+                  key={item.key}
+                  className={`gf-nav-item ${page === item.key ? "active" : ""}`}
+                  onClick={() => setPage(item.key)}
+                  type="button"
+                >
+                  <span className="gf-nav-icon">{item.icon}</span>
+                  <span className="gf-nav-label">{item.label}</span>
+                </button>
+              ))}
+            </div>
+          </nav>
+        );
+      }
+
+      function Topbar({
+        page,
+        globalQuery,
+        setGlobalQuery,
+        saveState,
+        lowStockCount,
+        pushToast,
+      }) {
+        const [showNotif, setShowNotif] = useState(false);
+        const showSearch = [
+          "products",
+          "orders",
+          "customers",
+          "categories",
+        ].includes(page);
+
+        return (
+          <header className="gf-topbar">
+            <div className="gf-topbar-left">
+              <div className="gf-topbar-title">{PAGE_TITLES[page]}</div>
+            </div>
+            <div className="gf-topbar-right">
+              {showSearch && (
+                <div className="gf-search">
+                  <span>🔍</span>
+                  <input
+                    type="text"
+                    placeholder="Tìm kiếm..."
+                    value={globalQuery}
+                    onChange={(e) => setGlobalQuery(e.target.value)}
+                  />
+                  {globalQuery && (
+                    <button
+                      className="gf-search-clear"
+                      onClick={() => setGlobalQuery("")}
+                      type="button"
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
+              )}
+              <div className="gf-save-indicator" title="Trạng thái lưu dữ liệu">
+                {saveState === "saving" && (
+                  <span className="gf-save saving">● Đang lưu...</span>
+                )}
+                {saveState === "saved" && (
+                  <span className="gf-save saved">✓ Đã lưu</span>
+                )}
+                {saveState === "error" && (
+                  <span className="gf-save error">⚠ Lỗi lưu</span>
+                )}
+              </div>
+              <div className="gf-notif-wrap">
+                <button
+                  className="gf-icon-btn"
+                  onClick={() => setShowNotif((s) => !s)}
+                  type="button"
+                >
+                  🔔
+                  {lowStockCount > 0 && (
+                    <span className="gf-badge">{lowStockCount}</span>
+                  )}
+                </button>
+                {showNotif && (
+                  <div className="gf-notif-dropdown">
+                    <div className="gf-notif-title">Thông báo</div>
+                    {lowStockCount > 0 ? (
+                      <div className="gf-notif-item">
+                        ⚠️ {lowStockCount} sản phẩm sắp hết hàng (tồn ≤ 10)
+                      </div>
+                    ) : (
+                      <div className="gf-notif-empty">
+                        Không có thông báo mới
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+              <div className="gf-user">
+                <div className="gf-avatar">AD</div>
+              </div>
+            </div>
+          </header>
+        );
+      }
+
+      function ToastStack({ toasts }) {
+        return (
+          <div className="gf-toast-stack">
+            {toasts.map((t) => (
+              <div key={t.id} className={`gf-toast ${t.type}`}>
+                {t.message}
+              </div>
+            ))}
+          </div>
+        );
+      }
+
+      /* ====================== Dashboard ====================== */
+
+      function Dashboard({ stats, db, setPage }) {
+        const dayLabels = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+        const maxDay = Math.max(...stats.dayBuckets, 1);
+
+        return (
+          <div>
+            <div className="gf-stats-grid">
+              <StatCard
+                icon="📦"
+                label="Tổng sản phẩm"
+                value={stats.totalProducts}
+                hint={`${stats.lowStock.length} sắp hết hàng`}
+              />
+              <StatCard
+                icon="📋"
+                label="Đơn hàng hôm nay"
+                value={stats.ordersToday}
+              />
+              <StatCard
+                icon="💰"
+                label="Doanh số tháng này"
+                value={formatVND(stats.salesThisMonth)}
+                hint={
+                  stats.salesChangePct === null
+                    ? "Chưa có dữ liệu tháng trước"
+                    : `${stats.salesChangePct >= 0 ? "+" : ""}${stats.salesChangePct}% so với tháng trước`
+                }
+                down={stats.salesChangePct !== null && stats.salesChangePct < 0}
+              />
+              <StatCard
+                icon="👥"
+                label="Khách hàng mới"
+                value={stats.newCustomersThisMonth}
+                hint="trong tháng này"
+              />
+            </div>
+
+            <div className="gf-charts-grid">
+              <div className="gf-card">
+                <div className="gf-card-title">
+                  Doanh số theo ngày (7 ngày qua)
+                </div>
+                {maxDay <= 1 && stats.dayBuckets.every((v) => v === 0) ? (
+                  <EmptyState
+                    icon="📉"
+                    text="Chưa có đơn hàng nào trong 7 ngày qua"
+                  />
+                ) : (
+                  <div className="gf-bar-chart">
+                    {dayLabels.map((label, i) => (
+                      <div className="gf-bar-col" key={label}>
+                        <div className="gf-bar-value">
+                          {stats.dayBuckets[i] > 0
+                            ? formatVND(stats.dayBuckets[i])
+                            : ""}
+                        </div>
+                        <div
+                          className="gf-bar"
+                          style={{
+                            height: `${Math.max((stats.dayBuckets[i] / maxDay) * 100, stats.dayBuckets[i] > 0 ? 6 : 2)}%`,
+                          }}
+                        />
+                        <div className="gf-bar-label">{label}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="gf-card">
+                <div className="gf-card-title">Sản phẩm bán chạy nhất</div>
+                {stats.bestSellers.length === 0 ? (
+                  <EmptyState icon="🏷️" text="Chưa có dữ liệu bán hàng" />
+                ) : (
+                  stats.bestSellers.map((p, i) => (
+                    <ProgressRow
+                      key={i}
+                      label={p.name}
+                      value={`${p.qty} sp`}
+                      pct={(p.qty / stats.maxQty) * 100}
+                    />
+                  ))
+                )}
+              </div>
+            </div>
+
+            <div className="gf-card">
+              <div className="gf-card-header-row">
+                <div className="gf-section-title">Đơn hàng gần đây</div>
+                <button
+                  className="gf-btn gf-btn-secondary"
+                  onClick={() => setPage("orders")}
+                  type="button"
+                >
+                  Xem tất cả →
+                </button>
+              </div>
+              {stats.recentOrders.length === 0 ? (
+                <EmptyState icon="📋" text="Chưa có đơn hàng nào" />
+              ) : (
+                <table className="gf-table">
+                  <thead>
+                    <tr>
+                      <th>Mã đơn</th>
+                      <th>Khách hàng</th>
+                      <th>Thành tiền</th>
+                      <th>Trạng thái</th>
+                      <th>Ngày đặt</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {stats.recentOrders.map((o) => (
+                      <tr key={o.id}>
+                        <td className="gf-mono">
+                          #{o.id.slice(-8).toUpperCase()}
+                        </td>
+                        <td>{o.customerName}</td>
+                        <td>{formatVND(o.total)}</td>
+                        <td>
+                          <StatusBadge status={o.status} />
+                        </td>
+                        <td>{formatDate(o.date)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </div>
+        );
+      }
+
+      function StatCard({ icon, label, value, hint, down }) {
+        return (
+          <div className="gf-stat-card">
+            <div className="gf-stat-icon">{icon}</div>
+            <div className="gf-stat-label">{label}</div>
+            <div className="gf-stat-value">{value}</div>
+            {hint && (
+              <div className={`gf-stat-hint ${down ? "down" : ""}`}>{hint}</div>
+            )}
+          </div>
+        );
+      }
+
+      function ProgressRow({ label, value, pct }) {
+        return (
+          <div className="gf-progress-row">
+            <div className="gf-progress-top">
+              <span>{label}</span>
+              <span className="gf-progress-value">{value}</span>
+            </div>
+            <div className="gf-progress-track">
+              <div
+                className="gf-progress-fill"
+                style={{ width: `${Math.max(pct, 2)}%` }}
+              />
+            </div>
+          </div>
+        );
+      }
+
+      function EmptyState({ icon, text }) {
+        return (
+          <div className="gf-empty">
+            <div className="gf-empty-icon">{icon}</div>
+            <div>{text}</div>
+          </div>
+        );
+      }
+
+      function StatusBadge({ status }) {
+        const s = STATUS_LABELS[status] || { text: status, cls: "" };
+        return <span className={`gf-badge-status ${s.cls}`}>{s.text}</span>;
+      }
+
+      /* ====================== Products ====================== */
+
+      function ProductsPage({ db, setDb, pushToast, query }) {
+        const [modalOpen, setModalOpen] = useState(false);
+        const [editing, setEditing] = useState(null);
+        const [categoryFilter, setCategoryFilter] = useState("");
+        const [confirmDelete, setConfirmDelete] = useState(null);
+        const [pageNum, setPageNum] = useState(1);
+        const PAGE_SIZE = 8;
+
+        const filtered = useMemo(() => {
+          let list = db.products;
+          if (categoryFilter)
+            list = list.filter((p) => p.categoryId === categoryFilter);
+          if (query.trim()) {
+            const q = query.toLowerCase();
+            list = list.filter(
+              (p) =>
+                p.name.toLowerCase().includes(q) ||
+                (p.sku || "").toLowerCase().includes(q),
+            );
+          }
+          return list;
+        }, [db.products, categoryFilter, query]);
+
+        const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+        const pageItems = filtered.slice(
+          (pageNum - 1) * PAGE_SIZE,
+          pageNum * PAGE_SIZE,
+        );
+
+        useEffect(() => {
+          setPageNum(1);
+        }, [categoryFilter, query]);
+
+        const catName = (id) =>
+          db.categories.find((c) => c.id === id)?.name || "—";
+
+        const openCreate = () => {
+          setEditing(null);
+          setModalOpen(true);
+        };
+        const openEdit = (p) => {
+          setEditing(p);
+          setModalOpen(true);
+        };
+
+        const handleSave = (data) => {
+          setDb((prev) => {
+            if (editing) {
+              return {
+                ...prev,
+                products: prev.products.map((p) =>
+                  p.id === editing.id ? { ...p, ...data } : p,
+                ),
+              };
+            }
+            return {
+              ...prev,
+              products: [{ id: uid("prod"), ...data }, ...prev.products],
+            };
+          });
+          pushToast(
+            editing ? "✅ Đã cập nhật sản phẩm" : "✅ Đã thêm sản phẩm mới",
+          );
+          setModalOpen(false);
+        };
+
+        const handleDelete = (id) => {
+          setDb((prev) => ({
+            ...prev,
+            products: prev.products.filter((p) => p.id !== id),
+          }));
+          pushToast("✅ Đã xóa sản phẩm");
+          setConfirmDelete(null);
+        };
+
+        const toggleStatus = (p) => {
+          setDb((prev) => ({
+            ...prev,
+            products: prev.products.map((x) =>
+              x.id === p.id
+                ? {
+                    ...x,
+                    status: x.status === "active" ? "inactive" : "active",
+                  }
+                : x,
+            ),
+          }));
+        };
+
+        return (
+          <div>
+            <div className="gf-section-header">
+              <div className="gf-section-title">Quản lý sản phẩm</div>
+              <button
+                className="gf-btn gf-btn-primary"
+                onClick={openCreate}
+                type="button"
+              >
+                + Thêm sản phẩm
+              </button>
+            </div>
+
+            <div className="gf-card gf-no-pad-top">
+              <div className="gf-table-controls">
+                <select
+                  className="gf-select"
+                  value={categoryFilter}
+                  onChange={(e) => setCategoryFilter(e.target.value)}
+                >
+                  <option value="">Tất cả danh mục</option>
+                  {db.categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+                <div className="gf-result-count">
+                  {filtered.length} sản phẩm
+                </div>
+              </div>
+
+              {pageItems.length === 0 ? (
+                <EmptyState
+                  icon="📦"
+                  text={
+                    query || categoryFilter
+                      ? "Không tìm thấy sản phẩm phù hợp"
+                      : "Chưa có sản phẩm nào. Hãy thêm sản phẩm đầu tiên!"
+                  }
+                />
+              ) : (
+                <table className="gf-table">
+                  <thead>
+                    <tr>
+                      <th>Tên sản phẩm</th>
+                      <th>Danh mục</th>
+                      <th>Giá</th>
+                      <th>Kho</th>
+                      <th>SKU</th>
+                      <th>Trạng thái</th>
+                      <th>Hành động</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {pageItems.map((p) => (
+                      <tr key={p.id}>
+                        <td>{p.name}</td>
+                        <td>{catName(p.categoryId)}</td>
+                        <td>{formatVND(p.price)}</td>
+                        <td className={p.stock <= 10 ? "gf-stock-low" : ""}>
+                          {p.stock}
+                          {p.stock <= 10 ? " ⚠️" : ""}
+                        </td>
+                        <td className="gf-mono">{p.sku || "—"}</td>
+                        <td>
+                          <button
+                            className={`gf-status-toggle ${p.status === "active" ? "active" : "inactive"}`}
+                            onClick={() => toggleStatus(p)}
+                            type="button"
+                          >
+                            {p.status === "active" ? "Hoạt động" : "Tạm ẩn"}
+                          </button>
+                        </td>
+                        <td>
+                          <div className="gf-action-buttons">
+                            <button
+                              className="gf-btn gf-btn-secondary gf-btn-sm"
+                              onClick={() => openEdit(p)}
+                              type="button"
+                            >
+                              Sửa
+                            </button>
+                            <button
+                              className="gf-btn gf-btn-danger gf-btn-sm"
+                              onClick={() => setConfirmDelete(p)}
+                              type="button"
+                            >
+                              Xóa
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+
+              <Pagination
+                page={pageNum}
+                totalPages={totalPages}
+                onChange={setPageNum}
+              />
+            </div>
+
+            {modalOpen && (
+              <ProductModal
+                product={editing}
+                categories={db.categories}
+                onSave={handleSave}
+                onClose={() => setModalOpen(false)}
+              />
+            )}
+            {confirmDelete && (
+              <ConfirmDialog
+                title="Xóa sản phẩm"
+                message={`Bạn chắc chắn muốn xóa "${confirmDelete.name}"? Hành động này không thể hoàn tác.`}
+                onConfirm={() => handleDelete(confirmDelete.id)}
+                onCancel={() => setConfirmDelete(null)}
+              />
+            )}
+          </div>
+        );
+      }
+
+      function ProductModal({ product, categories, onSave, onClose }) {
+        const [form, setForm] = useState({
+          name: product?.name || "",
+          categoryId: product?.categoryId || categories[0]?.id || "",
+          price: product?.price ?? "",
+          stock: product?.stock ?? "",
+          sku: product?.sku || "",
+          description: product?.description || "",
+          status: product?.status || "active",
+        });
+        const [errors, setErrors] = useState({});
+
+        const validate = () => {
+          const e = {};
+          if (!form.name.trim()) e.name = "Vui lòng nhập tên sản phẩm";
+          if (!form.categoryId) e.categoryId = "Vui lòng chọn danh mục";
+          if (form.price === "" || Number(form.price) < 0)
+            e.price = "Giá phải là số không âm";
+          if (
+            form.stock === "" ||
+            Number(form.stock) < 0 ||
+            !Number.isInteger(Number(form.stock))
+          )
+            e.stock = "Số lượng phải là số nguyên không âm";
+          setErrors(e);
+          return Object.keys(e).length === 0;
+        };
+
+        const submit = (ev) => {
+          ev.preventDefault();
+          if (!validate()) return;
+          onSave({
+            name: form.name.trim(),
+            categoryId: form.categoryId,
+            price: Number(form.price),
+            stock: Number(form.stock),
+            sku: form.sku.trim(),
+            description: form.description.trim(),
+            status: form.status,
+          });
+        };
+
+        return (
+          <ModalShell
+            title={product ? "Chỉnh sửa sản phẩm" : "Thêm sản phẩm mới"}
+            onClose={onClose}
+          >
+            <form onSubmit={submit}>
+              <Field label="Tên sản phẩm *" error={errors.name}>
+                <input
+                  type="text"
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  autoFocus
+                />
+              </Field>
+              <div className="gf-form-row">
+                <Field label="Danh mục *" error={errors.categoryId}>
+                  <select
+                    value={form.categoryId}
+                    onChange={(e) =>
+                      setForm({ ...form, categoryId: e.target.value })
+                    }
+                  >
+                    {categories.length === 0 && (
+                      <option value="">Chưa có danh mục</option>
+                    )}
+                    {categories.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Giá (₫) *" error={errors.price}>
+                  <input
+                    type="number"
+                    min="0"
+                    value={form.price}
+                    onChange={(e) =>
+                      setForm({ ...form, price: e.target.value })
+                    }
+                  />
+                </Field>
+              </div>
+              <div className="gf-form-row">
+                <Field label="Số lượng tồn *" error={errors.stock}>
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={form.stock}
+                    onChange={(e) =>
+                      setForm({ ...form, stock: e.target.value })
+                    }
+                  />
+                </Field>
+                <Field label="SKU">
+                  <input
+                    type="text"
+                    value={form.sku}
+                    onChange={(e) => setForm({ ...form, sku: e.target.value })}
+                  />
+                </Field>
+              </div>
+              <Field label="Mô tả">
+                <textarea
+                  value={form.description}
+                  onChange={(e) =>
+                    setForm({ ...form, description: e.target.value })
+                  }
+                  style={{ minHeight: 90, resize: "vertical" }}
+                />
+              </Field>
+              <Field label="Trạng thái">
+                <select
+                  value={form.status}
+                  onChange={(e) => setForm({ ...form, status: e.target.value })}
+                >
+                  <option value="active">Hoạt động</option>
+                  <option value="inactive">Tạm ẩn</option>
+                </select>
+              </Field>
+              <div className="gf-modal-footer">
+                <button
+                  type="button"
+                  className="gf-btn gf-btn-secondary"
+                  onClick={onClose}
+                >
+                  Hủy
+                </button>
+                <button type="submit" className="gf-btn gf-btn-primary">
+                  Lưu sản phẩm
+                </button>
+              </div>
+            </form>
+          </ModalShell>
+        );
+      }
+
+      /* ====================== Orders ====================== */
+
+      function OrdersPage({ db, setDb, pushToast, query }) {
+        const [statusFilter, setStatusFilter] = useState("");
+        const [modalOpen, setModalOpen] = useState(false);
+        const [viewing, setViewing] = useState(null);
+        const [pageNum, setPageNum] = useState(1);
+        const PAGE_SIZE = 8;
+
+        const filtered = useMemo(() => {
+          let list = db.orders;
+          if (statusFilter)
+            list = list.filter((o) => o.status === statusFilter);
+          if (query.trim()) {
+            const q = query.toLowerCase();
+            list = list.filter(
+              (o) =>
+                o.customerName.toLowerCase().includes(q) ||
+                o.phone.includes(q) ||
+                o.id.toLowerCase().includes(q),
+            );
+          }
+          return [...list].sort((a, b) => new Date(b.date) - new Date(a.date));
+        }, [db.orders, statusFilter, query]);
+
+        const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+        const pageItems = filtered.slice(
+          (pageNum - 1) * PAGE_SIZE,
+          pageNum * PAGE_SIZE,
+        );
+
+        useEffect(() => {
+          setPageNum(1);
+        }, [statusFilter, query]);
+
+        const updateStatus = (orderId, newStatus) => {
+          setDb((prev) => {
+            const order = prev.orders.find((o) => o.id === orderId);
+            if (!order) return prev;
+
+            let products = prev.products;
+            // restock when an order moves into cancelled from a non-cancelled state
+            if (newStatus === "cancelled" && order.status !== "cancelled") {
+              products = prev.products.map((p) => {
+                const item = order.items.find((it) => it.productId === p.id);
+                return item ? { ...p, stock: p.stock + item.qty } : p;
+              });
+            }
+            // re-decrement if an order is revived out of cancelled back into the flow
+            if (order.status === "cancelled" && newStatus !== "cancelled") {
+              products = prev.products.map((p) => {
+                const item = order.items.find((it) => it.productId === p.id);
+                return item
+                  ? { ...p, stock: Math.max(0, p.stock - item.qty) }
+                  : p;
+              });
+            }
+
+            return {
+              ...prev,
+              products,
+              orders: prev.orders.map((o) =>
+                o.id === orderId ? { ...o, status: newStatus } : o,
+              ),
+            };
+          });
+          pushToast(
+            newStatus === "cancelled"
+              ? "✅ Đã hủy đơn hàng và hoàn lại tồn kho"
+              : "✅ Đã cập nhật trạng thái đơn hàng",
+          );
+        };
+
+        const handleCreateOrder = (orderData) => {
+          setDb((prev) => {
+            // decrement stock
+            const products = prev.products.map((p) => {
+              const item = orderData.items.find((it) => it.productId === p.id);
+              if (item) return { ...p, stock: Math.max(0, p.stock - item.qty) };
+              return p;
+            });
+            return {
+              ...prev,
+              products,
+              orders: [{ id: uid("ord"), ...orderData }, ...prev.orders],
+            };
+          });
+          pushToast("✅ Đã tạo đơn hàng mới");
+          setModalOpen(false);
+        };
+
+        return (
+          <div>
+            <div className="gf-section-header">
+              <div className="gf-section-title">Quản lý đơn hàng</div>
+              <div className="gf-header-actions">
+                <select
+                  className="gf-select"
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                >
+                  <option value="">Tất cả trạng thái</option>
+                  <option value="pending">Chờ xác nhận</option>
+                  <option value="processing">Đang xử lý</option>
+                  <option value="delivered">Đã giao</option>
+                  <option value="cancelled">Đã hủy</option>
+                </select>
+                <button
+                  className="gf-btn gf-btn-primary"
+                  onClick={() => setModalOpen(true)}
+                  type="button"
+                >
+                  + Tạo đơn hàng
+                </button>
+              </div>
+            </div>
+
+            <div className="gf-card gf-no-pad-top">
+              <div className="gf-table-controls">
+                <div className="gf-result-count">
+                  {filtered.length} đơn hàng
+                </div>
+              </div>
+              {pageItems.length === 0 ? (
+                <EmptyState
+                  icon="📋"
+                  text={
+                    query || statusFilter
+                      ? "Không tìm thấy đơn hàng phù hợp"
+                      : "Chưa có đơn hàng nào"
+                  }
+                />
+              ) : (
+                <table className="gf-table">
+                  <thead>
+                    <tr>
+                      <th>Mã đơn</th>
+                      <th>Khách hàng</th>
+                      <th>SĐT</th>
+                      <th>Thành tiền</th>
+                      <th>Trạng thái</th>
+                      <th>Ngày đặt</th>
+                      <th>Hành động</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {pageItems.map((o) => (
+                      <tr key={o.id}>
+                        <td className="gf-mono">
+                          #{o.id.slice(-8).toUpperCase()}
+                        </td>
+                        <td>{o.customerName}</td>
+                        <td>{o.phone}</td>
+                        <td>{formatVND(o.total)}</td>
+                        <td>
+                          <select
+                            className="gf-status-select"
+                            value={o.status}
+                            onChange={(e) => updateStatus(o.id, e.target.value)}
+                          >
+                            <option value="pending">Chờ xác nhận</option>
+                            <option value="processing">Đang xử lý</option>
+                            <option value="delivered">Đã giao</option>
+                            <option value="cancelled">Đã hủy</option>
+                          </select>
+                        </td>
+                        <td>{formatDate(o.date)}</td>
+                        <td>
+                          <button
+                            className="gf-btn gf-btn-secondary gf-btn-sm"
+                            onClick={() => setViewing(o)}
+                            type="button"
+                          >
+                            Chi tiết
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+              <Pagination
+                page={pageNum}
+                totalPages={totalPages}
+                onChange={setPageNum}
+              />
+            </div>
+
+            {viewing && (
+              <OrderDetailModal
+                order={viewing}
+                onClose={() => setViewing(null)}
+              />
+            )}
+            {modalOpen && (
+              <CreateOrderModal
+                db={db}
+                onCreate={handleCreateOrder}
+                onClose={() => setModalOpen(false)}
+              />
+            )}
+          </div>
+        );
+      }
+
+      function OrderDetailModal({ order, onClose }) {
+        return (
+          <ModalShell
+            title={`Đơn hàng #${order.id.slice(-8).toUpperCase()}`}
+            onClose={onClose}
+          >
+            <div className="gf-detail-grid">
+              <div>
+                <strong>Khách hàng:</strong> {order.customerName}
+              </div>
+              <div>
+                <strong>SĐT:</strong> {order.phone}
+              </div>
+              <div>
+                <strong>Ngày đặt:</strong> {formatDate(order.date)}
+              </div>
+              <div>
+                <strong>Trạng thái:</strong>{" "}
+                <StatusBadge status={order.status} />
+              </div>
+            </div>
+            <table className="gf-table" style={{ marginTop: "1.5rem" }}>
+              <thead>
+                <tr>
+                  <th>Sản phẩm</th>
+                  <th>SL</th>
+                  <th>Đơn giá</th>
+                  <th>Thành tiền</th>
+                </tr>
+              </thead>
+              <tbody>
+                {order.items.map((it, i) => (
+                  <tr key={i}>
+                    <td>{it.name}</td>
+                    <td>{it.qty}</td>
+                    <td>{formatVND(it.price)}</td>
+                    <td>{formatVND(it.price * it.qty)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="gf-order-total">
+              Tổng cộng: <strong>{formatVND(order.total)}</strong>
+            </div>
+            <div className="gf-modal-footer">
+              <button
+                type="button"
+                className="gf-btn gf-btn-secondary"
+                onClick={onClose}
+              >
+                Đóng
+              </button>
+            </div>
+          </ModalShell>
+        );
+      }
+
+      function CreateOrderModal({ db, onCreate, onClose }) {
+        const [customerId, setCustomerId] = useState("");
+        const [items, setItems] = useState([{ productId: "", qty: 1 }]);
+        const [error, setError] = useState("");
+
+        const addLine = () =>
+          setItems((prev) => [...prev, { productId: "", qty: 1 }]);
+        const removeLine = (idx) =>
+          setItems((prev) => prev.filter((_, i) => i !== idx));
+        const updateLine = (idx, field, value) =>
+          setItems((prev) =>
+            prev.map((it, i) => (i === idx ? { ...it, [field]: value } : it)),
+          );
+
+        const total = items.reduce((sum, it) => {
+          const prod = db.products.find((p) => p.id === it.productId);
+          return prod ? sum + prod.price * Number(it.qty || 0) : sum;
+        }, 0);
+
+        const submit = (e) => {
+          e.preventDefault();
+          const customer = db.customers.find((c) => c.id === customerId);
+          if (!customer) {
+            setError("Vui lòng chọn khách hàng");
+            return;
+          }
+          const validItems = items.filter(
+            (it) => it.productId && Number(it.qty) > 0,
+          );
+          if (validItems.length === 0) {
+            setError("Vui lòng chọn ít nhất một sản phẩm với số lượng hợp lệ");
+            return;
+          }
+          for (const it of validItems) {
+            const prod = db.products.find((p) => p.id === it.productId);
+            if (prod && Number(it.qty) > prod.stock) {
+              setError(`"${prod.name}" chỉ còn ${prod.stock} trong kho`);
+              return;
+            }
+          }
+          const orderItems = validItems.map((it) => {
+            const prod = db.products.find((p) => p.id === it.productId);
+            return {
+              productId: prod.id,
+              name: prod.name,
+              price: prod.price,
+              qty: Number(it.qty),
+            };
+          });
+          const orderTotal = orderItems.reduce(
+            (s, it) => s + it.price * it.qty,
+            0,
+          );
+          onCreate({
+            customerId: customer.id,
+            customerName: customer.name,
+            phone: customer.phone,
+            items: orderItems,
+            total: orderTotal,
+            status: "pending",
+            date: new Date().toISOString().slice(0, 10),
+          });
+        };
+
+        return (
+          <ModalShell title="Tạo đơn hàng mới" onClose={onClose}>
+            <form onSubmit={submit}>
+              <Field label="Khách hàng *">
+                <select
+                  value={customerId}
+                  onChange={(e) => setCustomerId(e.target.value)}
+                >
+                  <option value="">Chọn khách hàng</option>
+                  {db.customers.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name} — {c.phone}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              {db.customers.length === 0 && (
+                <p className="gf-hint-text">
+                  Chưa có khách hàng nào. Hãy thêm khách hàng ở trang Khách hàng
+                  trước.
+                </p>
+              )}
+
+              <label className="gf-field-label">Sản phẩm *</label>
+              {items.map((it, idx) => {
+                const prod = db.products.find((p) => p.id === it.productId);
+                return (
+                  <div key={idx} className="gf-order-line">
+                    <select
+                      value={it.productId}
+                      onChange={(e) =>
+                        updateLine(idx, "productId", e.target.value)
+                      }
+                    >
+                      <option value="">Chọn sản phẩm</option>
+                      {db.products.map((p) => (
+                        <option key={p.id} value={p.id} disabled={p.stock <= 0}>
+                          {p.name} (
+                          {p.stock <= 0 ? "Hết hàng" : `còn ${p.stock}`})
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="number"
+                      min="1"
+                      max={prod ? prod.stock : undefined}
+                      value={it.qty}
+                      onChange={(e) => updateLine(idx, "qty", e.target.value)}
+                      className="gf-qty-input"
+                    />
+                    <div className="gf-line-total">
+                      {prod ? formatVND(prod.price * Number(it.qty || 0)) : "—"}
+                    </div>
+                    <button
+                      type="button"
+                      className="gf-btn gf-btn-danger gf-btn-sm"
+                      onClick={() => removeLine(idx)}
+                      disabled={items.length === 1}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                );
+              })}
+              <button
+                type="button"
+                className="gf-btn gf-btn-secondary gf-btn-sm"
+                onClick={addLine}
+                style={{ marginTop: "0.5rem" }}
+              >
+                + Thêm sản phẩm
+              </button>
+
+              {error && (
+                <p className="gf-form-error" style={{ marginTop: "1rem" }}>
+                  {error}
+                </p>
+              )}
+
+              <div className="gf-order-total" style={{ marginTop: "1.5rem" }}>
+                Tổng cộng: <strong>{formatVND(total)}</strong>
+              </div>
+
+              <div className="gf-modal-footer">
+                <button
+                  type="button"
+                  className="gf-btn gf-btn-secondary"
+                  onClick={onClose}
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  className="gf-btn gf-btn-primary"
+                  disabled={
+                    db.customers.length === 0 || db.products.length === 0
+                  }
+                >
+                  Tạo đơn hàng
+                </button>
+              </div>
+            </form>
+          </ModalShell>
+        );
+      }
+
+      /* ====================== Customers ====================== */
+
+      function CustomersPage({ db, setDb, pushToast, query }) {
+        const [modalOpen, setModalOpen] = useState(false);
+        const [editing, setEditing] = useState(null);
+        const [confirmDelete, setConfirmDelete] = useState(null);
+        const [viewing, setViewing] = useState(null);
+        const [pageNum, setPageNum] = useState(1);
+        const PAGE_SIZE = 8;
+
+        const customerStats = useMemo(() => {
+          const map = {};
+          db.customers.forEach((c) => {
+            const orders = db.orders.filter(
+              (o) => o.customerId === c.id && o.status !== "cancelled",
+            );
+            map[c.id] = {
+              orderCount: orders.length,
+              totalSpent: orders.reduce((s, o) => s + o.total, 0),
+            };
+          });
+          return map;
+        }, [db.customers, db.orders]);
+
+        const filtered = useMemo(() => {
+          let list = db.customers;
+          if (query.trim()) {
+            const q = query.toLowerCase();
+            list = list.filter(
+              (c) =>
+                c.name.toLowerCase().includes(q) ||
+                c.email.toLowerCase().includes(q) ||
+                c.phone.includes(q) ||
+                c.address.toLowerCase().includes(q),
+            );
+          }
+          return list;
+        }, [db.customers, query]);
+
+        const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+        const pageItems = filtered.slice(
+          (pageNum - 1) * PAGE_SIZE,
+          pageNum * PAGE_SIZE,
+        );
+
+        useEffect(() => {
+          setPageNum(1);
+        }, [query]);
+
+        const openCreate = () => {
+          setEditing(null);
+          setModalOpen(true);
+        };
+        const openEdit = (c) => {
+          setEditing(c);
+          setModalOpen(true);
+        };
+
+        const handleSave = (data) => {
+          setDb((prev) => {
+            if (editing) {
+              return {
+                ...prev,
+                customers: prev.customers.map((c) =>
+                  c.id === editing.id ? { ...c, ...data } : c,
+                ),
+              };
+            }
+            return {
+              ...prev,
+              customers: [
+                {
+                  id: uid("cust"),
+                  createdAt: new Date().toISOString().slice(0, 10),
+                  ...data,
+                },
+                ...prev.customers,
+              ],
+            };
+          });
+          pushToast(
+            editing ? "✅ Đã cập nhật khách hàng" : "✅ Đã thêm khách hàng mới",
+          );
+          setModalOpen(false);
+        };
+
+        const handleDelete = (id) => {
+          const hasOrders = db.orders.some((o) => o.customerId === id);
+          setDb((prev) => ({
+            ...prev,
+            customers: prev.customers.filter((c) => c.id !== id),
+          }));
+          pushToast(
+            hasOrders
+              ? "✅ Đã xóa khách hàng (đơn hàng cũ vẫn được giữ lại)"
+              : "✅ Đã xóa khách hàng",
+          );
+          setConfirmDelete(null);
+        };
+
+        return (
+          <div>
+            <div className="gf-section-header">
+              <div className="gf-section-title">Quản lý khách hàng</div>
+              <button
+                className="gf-btn gf-btn-primary"
+                onClick={openCreate}
+                type="button"
+              >
+                + Khách hàng mới
+              </button>
+            </div>
+
+            <div className="gf-card gf-no-pad-top">
+              <div className="gf-table-controls">
+                <div className="gf-result-count">
+                  {filtered.length} khách hàng
+                </div>
+              </div>
+              {pageItems.length === 0 ? (
+                <EmptyState
+                  icon="👥"
+                  text={
+                    query
+                      ? "Không tìm thấy khách hàng phù hợp"
+                      : "Chưa có khách hàng nào"
+                  }
+                />
+              ) : (
+                <table className="gf-table">
+                  <thead>
+                    <tr>
+                      <th>Tên khách</th>
+                      <th>Email</th>
+                      <th>Điện thoại</th>
+                      <th>Địa chỉ</th>
+                      <th>Số đơn</th>
+                      <th>Tổng chi tiêu</th>
+                      <th>Hành động</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {pageItems.map((c) => (
+                      <tr key={c.id}>
+                        <td>{c.name}</td>
+                        <td>{c.email}</td>
+                        <td>{c.phone}</td>
+                        <td>{c.address}</td>
+                        <td>{customerStats[c.id]?.orderCount ?? 0}</td>
+                        <td>
+                          {formatVND(customerStats[c.id]?.totalSpent ?? 0)}
+                        </td>
+                        <td>
+                          <div className="gf-action-buttons">
+                            <button
+                              className="gf-btn gf-btn-secondary gf-btn-sm"
+                              onClick={() => setViewing(c)}
+                              type="button"
+                            >
+                              Chi tiết
+                            </button>
+                            <button
+                              className="gf-btn gf-btn-secondary gf-btn-sm"
+                              onClick={() => openEdit(c)}
+                              type="button"
+                            >
+                              Sửa
+                            </button>
+                            <button
+                              className="gf-btn gf-btn-danger gf-btn-sm"
+                              onClick={() => setConfirmDelete(c)}
+                              type="button"
+                            >
+                              Xóa
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+              <Pagination
+                page={pageNum}
+                totalPages={totalPages}
+                onChange={setPageNum}
+              />
+            </div>
+
+            {modalOpen && (
+              <CustomerModal
+                customer={editing}
+                onSave={handleSave}
+                onClose={() => setModalOpen(false)}
+              />
+            )}
+            {viewing && (
+              <ModalShell
+                title={`Khách hàng: ${viewing.name}`}
+                onClose={() => setViewing(null)}
+              >
+                <div className="gf-detail-grid">
+                  <div>
+                    <strong>Email:</strong> {viewing.email}
+                  </div>
+                  <div>
+                    <strong>Điện thoại:</strong> {viewing.phone}
+                  </div>
+                  <div>
+                    <strong>Địa chỉ:</strong> {viewing.address}
+                  </div>
+                  <div>
+                    <strong>Ngày tạo:</strong> {formatDate(viewing.createdAt)}
+                  </div>
+                  <div>
+                    <strong>Tổng số đơn:</strong>{" "}
+                    {customerStats[viewing.id]?.orderCount ?? 0}
+                  </div>
+                  <div>
+                    <strong>Tổng chi tiêu:</strong>{" "}
+                    {formatVND(customerStats[viewing.id]?.totalSpent ?? 0)}
+                  </div>
+                </div>
+                <div
+                  className="gf-section-title"
+                  style={{ marginTop: "1.5rem", fontSize: "1rem" }}
+                >
+                  Lịch sử đơn hàng
+                </div>
+                {db.orders.filter((o) => o.customerId === viewing.id).length ===
+                0 ? (
+                  <EmptyState
+                    icon="📋"
+                    text="Khách hàng chưa có đơn hàng nào"
+                  />
+                ) : (
+                  <table className="gf-table" style={{ marginTop: "0.5rem" }}>
+                    <thead>
+                      <tr>
+                        <th>Mã đơn</th>
+                        <th>Ngày</th>
+                        <th>Tổng</th>
+                        <th>Trạng thái</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {db.orders
+                        .filter((o) => o.customerId === viewing.id)
+                        .map((o) => (
+                          <tr key={o.id}>
+                            <td className="gf-mono">
+                              #{o.id.slice(-8).toUpperCase()}
+                            </td>
+                            <td>{formatDate(o.date)}</td>
+                            <td>{formatVND(o.total)}</td>
+                            <td>
+                              <StatusBadge status={o.status} />
+                            </td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                )}
+                <div className="gf-modal-footer">
+                  <button
+                    type="button"
+                    className="gf-btn gf-btn-secondary"
+                    onClick={() => setViewing(null)}
+                  >
+                    Đóng
+                  </button>
+                </div>
+              </ModalShell>
+            )}
+            {confirmDelete && (
+              <ConfirmDialog
+                title="Xóa khách hàng"
+                message={`Bạn chắc chắn muốn xóa "${confirmDelete.name}"?`}
+                onConfirm={() => handleDelete(confirmDelete.id)}
+                onCancel={() => setConfirmDelete(null)}
+              />
+            )}
+          </div>
+        );
+      }
+
+      function CustomerModal({ customer, onSave, onClose }) {
+        const [form, setForm] = useState({
+          name: customer?.name || "",
+          email: customer?.email || "",
+          phone: customer?.phone || "",
+          address: customer?.address || "",
+        });
+        const [errors, setErrors] = useState({});
+
+        const validate = () => {
+          const e = {};
+          if (!form.name.trim()) e.name = "Vui lòng nhập họ tên";
+          if (!/^\S+@\S+\.\S+$/.test(form.email))
+            e.email = "Email không hợp lệ";
+          if (!/^[0-9+\s-]{8,15}$/.test(form.phone))
+            e.phone = "Số điện thoại không hợp lệ";
+          if (!form.address.trim()) e.address = "Vui lòng nhập địa chỉ";
+          setErrors(e);
+          return Object.keys(e).length === 0;
+        };
+
+        const submit = (ev) => {
+          ev.preventDefault();
+          if (!validate()) return;
+          onSave({
+            name: form.name.trim(),
+            email: form.email.trim(),
+            phone: form.phone.trim(),
+            address: form.address.trim(),
+          });
+        };
+
+        return (
+          <ModalShell
+            title={customer ? "Chỉnh sửa khách hàng" : "Thêm khách hàng mới"}
+            onClose={onClose}
+          >
+            <form onSubmit={submit}>
+              <div className="gf-form-row">
+                <Field label="Họ tên *" error={errors.name}>
+                  <input
+                    type="text"
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    autoFocus
+                  />
+                </Field>
+                <Field label="Email *" error={errors.email}>
+                  <input
+                    type="email"
+                    value={form.email}
+                    onChange={(e) =>
+                      setForm({ ...form, email: e.target.value })
+                    }
+                  />
+                </Field>
+              </div>
+              <div className="gf-form-row">
+                <Field label="Điện thoại *" error={errors.phone}>
+                  <input
+                    type="tel"
+                    value={form.phone}
+                    onChange={(e) =>
+                      setForm({ ...form, phone: e.target.value })
+                    }
+                  />
+                </Field>
+                <Field label="Địa chỉ *" error={errors.address}>
+                  <input
+                    type="text"
+                    value={form.address}
+                    onChange={(e) =>
+                      setForm({ ...form, address: e.target.value })
+                    }
+                  />
+                </Field>
+              </div>
+              <div className="gf-modal-footer">
+                <button
+                  type="button"
+                  className="gf-btn gf-btn-secondary"
+                  onClick={onClose}
+                >
+                  Hủy
+                </button>
+                <button type="submit" className="gf-btn gf-btn-primary">
+                  {customer ? "Lưu thay đổi" : "Thêm khách hàng"}
+                </button>
+              </div>
+            </form>
+          </ModalShell>
+        );
+      }
+
+      /* ====================== Categories ====================== */
+
+      function CategoriesPage({ db, setDb, pushToast, query }) {
+        const [modalOpen, setModalOpen] = useState(false);
+        const [editing, setEditing] = useState(null);
+        const [confirmDelete, setConfirmDelete] = useState(null);
+
+        const productCount = (catId) =>
+          db.products.filter((p) => p.categoryId === catId).length;
+
+        const filtered = useMemo(() => {
+          if (!query.trim()) return db.categories;
+          const q = query.toLowerCase();
+          return db.categories.filter((c) => c.name.toLowerCase().includes(q));
+        }, [db.categories, query]);
+
+        const openCreate = () => {
+          setEditing(null);
+          setModalOpen(true);
+        };
+        const openEdit = (c) => {
+          setEditing(c);
+          setModalOpen(true);
+        };
+
+        const handleSave = (data) => {
+          setDb((prev) => {
+            if (editing) {
+              return {
+                ...prev,
+                categories: prev.categories.map((c) =>
+                  c.id === editing.id ? { ...c, ...data } : c,
+                ),
+              };
+            }
+            return {
+              ...prev,
+              categories: [{ id: uid("cat"), ...data }, ...prev.categories],
+            };
+          });
+          pushToast(
+            editing ? "✅ Đã cập nhật danh mục" : "✅ Đã thêm danh mục mới",
+          );
+          setModalOpen(false);
+        };
+
+        const handleDelete = (id) => {
+          const count = productCount(id);
+          if (count > 0) {
+            pushToast(
+              `⚠️ Không thể xóa: còn ${count} sản phẩm thuộc danh mục này`,
+              "error",
+            );
+            setConfirmDelete(null);
+            return;
+          }
+          setDb((prev) => ({
+            ...prev,
+            categories: prev.categories.filter((c) => c.id !== id),
+          }));
+          pushToast("✅ Đã xóa danh mục");
+          setConfirmDelete(null);
+        };
+
+        const toggleVisible = (cat) => {
+          setDb((prev) => ({
+            ...prev,
+            categories: prev.categories.map((c) =>
+              c.id === cat.id ? { ...c, visible: !c.visible } : c,
+            ),
+          }));
+        };
+
+        return (
+          <div>
+            <div className="gf-section-header">
+              <div className="gf-section-title">Quản lý danh mục</div>
+              <button
+                className="gf-btn gf-btn-primary"
+                onClick={openCreate}
+                type="button"
+              >
+                + Danh mục mới
+              </button>
+            </div>
+
+            <div className="gf-card gf-no-pad-top">
+              {filtered.length === 0 ? (
+                <EmptyState
+                  icon="🏷️"
+                  text={
+                    query
+                      ? "Không tìm thấy danh mục phù hợp"
+                      : "Chưa có danh mục nào"
+                  }
+                />
+              ) : (
+                <table className="gf-table">
+                  <thead>
+                    <tr>
+                      <th>Tên danh mục</th>
+                      <th>Mô tả</th>
+                      <th>Số sản phẩm</th>
+                      <th>Hiển thị</th>
+                      <th>Hành động</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filtered.map((c) => (
+                      <tr key={c.id}>
+                        <td>{c.name}</td>
+                        <td>{c.description || "—"}</td>
+                        <td>{productCount(c.id)}</td>
+                        <td>
+                          <button
+                            className={`gf-status-toggle ${c.visible ? "active" : "inactive"}`}
+                            onClick={() => toggleVisible(c)}
+                            type="button"
+                          >
+                            {c.visible ? "Đang hiện" : "Đang ẩn"}
+                          </button>
+                        </td>
+                        <td>
+                          <div className="gf-action-buttons">
+                            <button
+                              className="gf-btn gf-btn-secondary gf-btn-sm"
+                              onClick={() => openEdit(c)}
+                              type="button"
+                            >
+                              Sửa
+                            </button>
+                            <button
+                              className="gf-btn gf-btn-danger gf-btn-sm"
+                              onClick={() => setConfirmDelete(c)}
+                              type="button"
+                            >
+                              Xóa
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+
+            {modalOpen && (
+              <CategoryModal
+                category={editing}
+                onSave={handleSave}
+                onClose={() => setModalOpen(false)}
+              />
+            )}
+            {confirmDelete && (
+              <ConfirmDialog
+                title="Xóa danh mục"
+                message={`Bạn chắc chắn muốn xóa "${confirmDelete.name}"?`}
+                onConfirm={() => handleDelete(confirmDelete.id)}
+                onCancel={() => setConfirmDelete(null)}
+              />
+            )}
+          </div>
+        );
+      }
+
+      function CategoryModal({ category, onSave, onClose }) {
+        const [form, setForm] = useState({
+          name: category?.name || "",
+          description: category?.description || "",
+          visible: category?.visible ?? true,
+        });
+        const [error, setError] = useState("");
+
+        const submit = (e) => {
+          e.preventDefault();
+          if (!form.name.trim()) {
+            setError("Vui lòng nhập tên danh mục");
+            return;
+          }
+          onSave({
+            name: form.name.trim(),
+            description: form.description.trim(),
+            visible: form.visible,
+          });
+        };
+
+        return (
+          <ModalShell
+            title={category ? "Chỉnh sửa danh mục" : "Thêm danh mục mới"}
+            onClose={onClose}
+          >
+            <form onSubmit={submit}>
+              <Field label="Tên danh mục *" error={error}>
+                <input
+                  type="text"
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  autoFocus
+                />
+              </Field>
+              <Field label="Mô tả">
+                <textarea
+                  value={form.description}
+                  onChange={(e) =>
+                    setForm({ ...form, description: e.target.value })
+                  }
+                  style={{ minHeight: 70, resize: "vertical" }}
+                />
+              </Field>
+              <label className="gf-checkbox-row">
+                <input
+                  type="checkbox"
+                  checked={form.visible}
+                  onChange={(e) =>
+                    setForm({ ...form, visible: e.target.checked })
+                  }
+                />
+                Hiển thị trên website
+              </label>
+              <div className="gf-modal-footer">
+                <button
+                  type="button"
+                  className="gf-btn gf-btn-secondary"
+                  onClick={onClose}
+                >
+                  Hủy
+                </button>
+                <button type="submit" className="gf-btn gf-btn-primary">
+                  {category ? "Lưu thay đổi" : "Thêm danh mục"}
+                </button>
+              </div>
+            </form>
+          </ModalShell>
+        );
+      }
+
+      /* ====================== Reports ====================== */
+
+      function ReportsPage({ db, stats }) {
+        const [range, setRange] = useState("30");
+
+        const now = new Date();
+        const rangeDays = Number(range);
+        const ordersInRange = useMemo(() => {
+          return db.orders.filter((o) => {
+            if (o.status === "cancelled") return false;
+            const d = new Date(o.date);
+            const diff = (now - d) / 86400000;
+            return diff >= 0 && diff <= rangeDays;
+          });
+        }, [db.orders, rangeDays]);
+
+        const dailyTotals = useMemo(() => {
+          const buckets = {};
+          ordersInRange.forEach((o) => {
+            buckets[o.date] = (buckets[o.date] || 0) + o.total;
+          });
+          return Object.entries(buckets).sort(
+            (a, b) => new Date(a[0]) - new Date(b[0]),
+          );
+        }, [ordersInRange]);
+
+        const maxDaily = Math.max(...dailyTotals.map(([, v]) => v), 1);
+
+        const catShare = useMemo(() => {
+          const totals = {};
+          let grand = 0;
+          ordersInRange.forEach((o) => {
+            o.items.forEach((it) => {
+              const prod = db.products.find((p) => p.id === it.productId);
+              const cat = prod
+                ? db.categories.find((c) => c.id === prod.categoryId)
+                : null;
+              const key = cat ? cat.name : "Khác";
+              totals[key] = (totals[key] || 0) + it.qty * it.price;
+              grand += it.qty * it.price;
+            });
+          });
+          return { totals, grand };
+        }, [ordersInRange, db.products, db.categories]);
+
+        const topProducts = useMemo(() => {
+          const map = {};
+          ordersInRange.forEach((o) => {
+            o.items.forEach((it) => {
+              if (!map[it.productId])
+                map[it.productId] = { name: it.name, qty: 0, revenue: 0 };
+              map[it.productId].qty += it.qty;
+              map[it.productId].revenue += it.qty * it.price;
+            });
+          });
+          const prevRangeOrders = db.orders.filter((o) => {
+            if (o.status === "cancelled") return false;
+            const d = new Date(o.date);
+            const diff = (now - d) / 86400000;
+            return diff > rangeDays && diff <= rangeDays * 2;
+          });
+          const prevMap = {};
+          prevRangeOrders.forEach((o) => {
+            o.items.forEach((it) => {
+              prevMap[it.productId] =
+                (prevMap[it.productId] || 0) + it.qty * it.price;
+            });
+          });
+          return Object.entries(map)
+            .map(([productId, v]) => {
+              const prevRevenue = prevMap[productId] || 0;
+              const pct =
+                prevRevenue > 0
+                  ? Math.round(((v.revenue - prevRevenue) / prevRevenue) * 100)
+                  : null;
+              return { productId, ...v, pct };
+            })
+            .sort((a, b) => b.revenue - a.revenue)
+            .slice(0, 8);
+        }, [ordersInRange, db.orders, rangeDays]);
+
+        const exportCSV = () => {
+          const rows = [["Sản phẩm", "Số lượng bán", "Doanh số"]];
+          topProducts.forEach((p) => rows.push([p.name, p.qty, p.revenue]));
+          const csv = rows.map((r) => r.join(",")).join("\n");
+          const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `bao-cao-greenfarm-${new Date().toISOString().slice(0, 10)}.csv`;
+          a.click();
+          URL.revokeObjectURL(url);
+        };
+
+        return (
+          <div>
+            <div className="gf-section-header">
+              <div className="gf-section-title">Báo cáo & Thống kê</div>
+              <div className="gf-header-actions">
+                <select
+                  className="gf-select"
+                  value={range}
+                  onChange={(e) => setRange(e.target.value)}
+                >
+                  <option value="30">30 ngày gần nhất</option>
+                  <option value="60">60 ngày gần nhất</option>
+                  <option value="90">90 ngày gần nhất</option>
+                  <option value="365">12 tháng gần nhất</option>
+                </select>
+                <button
+                  className="gf-btn gf-btn-secondary"
+                  onClick={exportCSV}
+                  type="button"
+                >
+                  📥 Xuất CSV
+                </button>
+              </div>
+            </div>
+
+            <div className="gf-charts-grid">
+              <div className="gf-card">
+                <div className="gf-card-title">Doanh số theo ngày</div>
+                {dailyTotals.length === 0 ? (
+                  <EmptyState
+                    icon="📉"
+                    text="Không có dữ liệu trong khoảng thời gian này"
+                  />
+                ) : (
+                  <div className="gf-bar-chart gf-bar-chart-scroll">
+                    {dailyTotals.map(([date, val]) => (
+                      <div className="gf-bar-col" key={date}>
+                        <div className="gf-bar-value">{formatVND(val)}</div>
+                        <div
+                          className="gf-bar"
+                          style={{
+                            height: `${Math.max((val / maxDaily) * 100, 4)}%`,
+                          }}
+                        />
+                        <div className="gf-bar-label">{formatDate(date)}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="gf-card">
+                <div className="gf-card-title">Bán hàng theo danh mục</div>
+                {Object.keys(catShare.totals).length === 0 ? (
+                  <EmptyState
+                    icon="🏷️"
+                    text="Không có dữ liệu trong khoảng thời gian này"
+                  />
+                ) : (
+                  Object.entries(catShare.totals)
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([name, val]) => (
+                      <ProgressRow
+                        key={name}
+                        label={name}
+                        value={`${Math.round((val / catShare.grand) * 100)}%`}
+                        pct={(val / catShare.grand) * 100}
+                      />
+                    ))
+                )}
+              </div>
+            </div>
+
+            <div className="gf-card">
+              <div
+                className="gf-section-title"
+                style={{ marginBottom: "1rem" }}
+              >
+                Top sản phẩm bán chạy
+              </div>
+              {topProducts.length === 0 ? (
+                <EmptyState
+                  icon="📦"
+                  text="Không có dữ liệu trong khoảng thời gian này"
+                />
+              ) : (
+                <table className="gf-table">
+                  <thead>
+                    <tr>
+                      <th>Sản phẩm</th>
+                      <th>Số lượng bán</th>
+                      <th>Doanh số</th>
+                      <th>So với kỳ trước</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {topProducts.map((p) => (
+                      <tr key={p.productId}>
+                        <td>{p.name}</td>
+                        <td>{p.qty}</td>
+                        <td>{formatVND(p.revenue)}</td>
+                        <td>
+                          {p.pct === null ? (
+                            <span className="gf-muted">—</span>
+                          ) : (
+                            <span
+                              style={{
+                                color: p.pct >= 0 ? "#27ae60" : "#e74c3c",
+                                fontWeight: 600,
+                              }}
+                            >
+                              {p.pct >= 0 ? "+" : ""}
+                              {p.pct}%
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </div>
+        );
+      }
+
+      /* ====================== Settings ====================== */
+
+      function SettingsPage({ db, setDb, pushToast }) {
+        const [store, setStore] = useState(
+          db.settings?.store || {
+            name: "GreenFarm",
+            email: "info@greenfarm.vn",
+            phone: "+84 123 456 7890",
+            address: "123 Đường Nguyễn Huệ, Q.1, TPHCM",
+          },
+        );
+        const [shipping, setShipping] = useState(
+          db.settings?.shipping || {
+            defaultFee: 30000,
+            freeFrom: 500000,
+            deliveryDays: 2,
+            coverage: "TPHCM, Bình Dương, Đồng Nai",
+          },
+        );
+        const [account, setAccount] = useState({
+          username: db.settings?.account?.username || "admin",
+          newPassword: "",
+        });
+
+        const saveStore = (e) => {
+          e.preventDefault();
+          setDb((prev) => ({ ...prev, settings: { ...prev.settings, store } }));
+          pushToast("✅ Đã lưu thông tin cửa hàng");
+        };
+
+        const saveShipping = (e) => {
+          e.preventDefault();
+          setDb((prev) => ({
+            ...prev,
+            settings: { ...prev.settings, shipping },
+          }));
+          pushToast("✅ Đã lưu cài đặt giao hàng");
+        };
+
+        const saveAccount = (e) => {
+          e.preventDefault();
+          setDb((prev) => ({
+            ...prev,
+            settings: {
+              ...prev.settings,
+              account: { username: account.username },
+            },
+          }));
+          pushToast(
+            account.newPassword
+              ? "✅ Đã đổi mật khẩu"
+              : "✅ Đã lưu tên đăng nhập",
+          );
+          setAccount((a) => ({ ...a, newPassword: "" }));
+        };
+
+        return (
+          <div>
+            <div
+              className="gf-section-title"
+              style={{ marginBottom: "1.5rem" }}
+            >
+              Cài đặt hệ thống
+            </div>
+            <div className="gf-settings-grid">
+              <form className="gf-card" onSubmit={saveStore}>
+                <h3 className="gf-card-title">Thông tin cửa hàng</h3>
+                <Field label="Tên cửa hàng">
+                  <input
+                    value={store.name}
+                    onChange={(e) =>
+                      setStore({ ...store, name: e.target.value })
+                    }
+                  />
+                </Field>
+                <Field label="Email">
+                  <input
+                    type="email"
+                    value={store.email}
+                    onChange={(e) =>
+                      setStore({ ...store, email: e.target.value })
+                    }
+                  />
+                </Field>
+                <Field label="Điện thoại">
+                  <input
+                    value={store.phone}
+                    onChange={(e) =>
+                      setStore({ ...store, phone: e.target.value })
+                    }
+                  />
+                </Field>
+                <Field label="Địa chỉ">
+                  <input
+                    value={store.address}
+                    onChange={(e) =>
+                      setStore({ ...store, address: e.target.value })
+                    }
+                  />
+                </Field>
+                <button
+                  className="gf-btn gf-btn-primary"
+                  style={{ width: "100%" }}
+                  type="submit"
+                >
+                  💾 Lưu
+                </button>
+              </form>
+
+              <form className="gf-card" onSubmit={saveShipping}>
+                <h3 className="gf-card-title">Cài đặt giao hàng</h3>
+                <Field label="Phí giao hàng mặc định (₫)">
+                  <input
+                    type="number"
+                    min="0"
+                    value={shipping.defaultFee}
+                    onChange={(e) =>
+                      setShipping({
+                        ...shipping,
+                        defaultFee: Number(e.target.value),
+                      })
+                    }
+                  />
+                </Field>
+                <Field label="Miễn phí giao từ (₫)">
+                  <input
+                    type="number"
+                    min="0"
+                    value={shipping.freeFrom}
+                    onChange={(e) =>
+                      setShipping({
+                        ...shipping,
+                        freeFrom: Number(e.target.value),
+                      })
+                    }
+                  />
+                </Field>
+                <Field label="Thời gian giao (ngày)">
+                  <input
+                    type="number"
+                    min="0"
+                    value={shipping.deliveryDays}
+                    onChange={(e) =>
+                      setShipping({
+                        ...shipping,
+                        deliveryDays: Number(e.target.value),
+                      })
+                    }
+                  />
+                </Field>
+                <Field label="Khu vực được giao">
+                  <input
+                    value={shipping.coverage}
+                    onChange={(e) =>
+                      setShipping({ ...shipping, coverage: e.target.value })
+                    }
+                  />
+                </Field>
+                <button
+                  className="gf-btn gf-btn-primary"
+                  style={{ width: "100%" }}
+                  type="submit"
+                >
+                  💾 Lưu
+                </button>
+              </form>
+            </div>
+
+            <form
+              className="gf-card"
+              onSubmit={saveAccount}
+              style={{ marginTop: "2rem" }}
+            >
+              <h3 className="gf-card-title">Quản lý tài khoản</h3>
+              <Field label="Tên đăng nhập">
+                <input
+                  value={account.username}
+                  onChange={(e) =>
+                    setAccount({ ...account, username: e.target.value })
+                  }
+                />
+              </Field>
+              <Field label="Mật khẩu mới">
+                <input
+                  type="password"
+                  placeholder="Để trống nếu không đổi"
+                  value={account.newPassword}
+                  onChange={(e) =>
+                    setAccount({ ...account, newPassword: e.target.value })
+                  }
+                />
+              </Field>
+              <button className="gf-btn gf-btn-primary" type="submit">
+                🔐 Lưu thay đổi
+              </button>
+            </form>
+          </div>
+        );
+      }
+
+      /* ====================== Shared UI primitives ====================== */
+
+      function ModalShell({ title, onClose, children }) {
+        useEffect(() => {
+          const onKey = (e) => {
+            if (e.key === "Escape") onClose();
+          };
+          window.addEventListener("keydown", onKey);
+          return () => window.removeEventListener("keydown", onKey);
+        }, [onClose]);
+
+        return (
+          <div
+            className="gf-modal-backdrop"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) onClose();
+            }}
+          >
+            <div className="gf-modal-content" role="dialog" aria-modal="true">
+              <div className="gf-modal-header">
+                <div className="gf-modal-title">{title}</div>
+                <button
+                  className="gf-close-btn"
+                  onClick={onClose}
+                  type="button"
+                  aria-label="Đóng"
+                >
+                  ×
+                </button>
+              </div>
+              {children}
+            </div>
+          </div>
+        );
+      }
+
+      function ConfirmDialog({ title, message, onConfirm, onCancel }) {
+        return (
+          <ModalShell title={title} onClose={onCancel}>
+            <p style={{ marginBottom: "1.5rem", color: "#444" }}>{message}</p>
+            <div className="gf-modal-footer">
+              <button
+                className="gf-btn gf-btn-secondary"
+                onClick={onCancel}
+                type="button"
+              >
+                Hủy
+              </button>
+              <button
+                className="gf-btn gf-btn-danger"
+                onClick={onConfirm}
+                type="button"
+              >
+                Xóa
+              </button>
+            </div>
+          </ModalShell>
+        );
+      }
+
+      function Field({ label, error, children }) {
+        return (
+          <div className="gf-field">
+            <label className="gf-field-label">{label}</label>
+            {children}
+            {error && <span className="gf-form-error">{error}</span>}
+          </div>
+        );
+      }
+
+      function Pagination({ page, totalPages, onChange }) {
+        if (totalPages <= 1) return null;
+        const pages = [];
+        for (let i = 1; i <= totalPages; i++) pages.push(i);
+        return (
+          <div className="gf-pagination">
+            <button
+              disabled={page === 1}
+              onClick={() => onChange(page - 1)}
+              type="button"
+            >
+              ← Trước
+            </button>
+            {pages.map((p) => (
+              <button
+                key={p}
+                className={p === page ? "active" : ""}
+                onClick={() => onChange(p)}
+                type="button"
+              >
+                {p}
+              </button>
+            ))}
+            <button
+              disabled={page === totalPages}
+              onClick={() => onChange(page + 1)}
+              type="button"
+            >
+              Tiếp →
+            </button>
+          </div>
+        );
+      }
+
+      /* ====================== Styles ====================== */
+
+      const baseStyles = `
+  .gf-root, .gf-loading {
+    --gf-primary: #2d5016;
+    --gf-primary-light: #3d7028;
+    --gf-accent: #ffc107;
+    --gf-bg: #f5f7fa;
+    --gf-text: #2c3e50;
+    --gf-border: #e0e0e0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: var(--gf-text);
+    background: var(--gf-bg);
+  }
+  .gf-loading {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    height: 100%; min-height: 400px; gap: 1rem; color: #666;
+  }
+  .gf-spinner {
+    width: 36px; height: 36px; border: 3px solid #e0e0e0; border-top-color: var(--gf-primary);
+    border-radius: 50%; animation: gf-spin 0.8s linear infinite;
+  }
+  @keyframes gf-spin { to { transform: rotate(360deg); } }
+
+  .gf-root {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    grid-template-rows: 64px 1fr;
+    width: 100%;
+    min-height: 100vh;
+}
+
+  .gf-sidebar {
+    grid-row: 1 / 3; grid-column: 1;
+    background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+    color: white; overflow-y: auto;
+  }
+  .gf-sidebar-header { padding: 1.4rem 1.2rem; display: flex; align-items: center; gap: 0.8rem; background: rgba(0,0,0,0.2); }
+  .gf-logo { width: 36px; height: 36px; background: var(--gf-accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+  .gf-sidebar-title { font-size: 1.15rem; font-weight: 700; }
+  .gf-sidebar-nav { padding: 1rem 0; }
+  .gf-nav-item {
+    width: 100%; padding: 0.85rem 1.2rem; background: none; border: none; cursor: pointer;
+    display: flex; align-items: center; gap: 0.9rem; font-weight: 500; font-size: 0.92rem;
+    border-left: 3px solid transparent; color: rgba(255,255,255,0.7); text-align: left;
+  }
+  .gf-nav-item:hover { background: rgba(255,255,255,0.1); color: white; border-left-color: var(--gf-accent); }
+  .gf-nav-item.active { background: rgba(255,193,7,0.15); color: var(--gf-accent); border-left-color: var(--gf-accent); }
+  .gf-nav-icon { font-size: 1.15rem; width: 24px; text-align: center; }
+
+  .gf-topbar {
+    grid-row: 1; grid-column: 2; background: white; border-bottom: 1px solid var(--gf-border);
+    display: flex; justify-content: space-between; align-items: center; padding: 0 1.5rem;
+  }
+  .gf-topbar-title { font-size: 1.1rem; font-weight: 700; }
+  .gf-topbar-right { display: flex; align-items: center; gap: 1.2rem; }
+  .gf-search { display: flex; align-items: center; gap: 0.5rem; background: var(--gf-bg); padding: 0.45rem 0.9rem; border-radius: 6px; border: 1px solid var(--gf-border); }
+  .gf-search input { background: transparent; border: none; outline: none; font-size: 0.85rem; width: 160px; }
+  .gf-search-clear { background: none; border: none; cursor: pointer; color: #999; font-size: 0.8rem; }
+  .gf-save-indicator { font-size: 0.78rem; min-width: 80px; }
+  .gf-save.saving { color: #999; }
+  .gf-save.saved { color: #27ae60; }
+  .gf-save.error { color: #e74c3c; }
+  .gf-notif-wrap { position: relative; }
+  .gf-icon-btn { background: none; border: none; cursor: pointer; font-size: 1.2rem; position: relative; }
+  .gf-badge { position: absolute; top: -6px; right: -8px; background: #e74c3c; color: white; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: 700; }
+  .gf-notif-dropdown { position: absolute; right: 0; top: 130%; background: white; border: 1px solid var(--gf-border); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.12); width: 260px; z-index: 50; padding: 0.8rem; }
+  .gf-notif-title { font-weight: 700; margin-bottom: 0.5rem; font-size: 0.85rem; }
+  .gf-notif-item { font-size: 0.82rem; padding: 0.5rem; background: #fff3cd; border-radius: 6px; }
+  .gf-notif-empty { font-size: 0.82rem; color: #999; padding: 0.5rem; }
+  .gf-avatar { width: 34px; height: 34px; background: linear-gradient(135deg, var(--gf-primary), var(--gf-primary-light)); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 0.9rem; }
+
+  .gf-main { grid-row: 2; grid-column: 2; padding: 1.5rem; overflow-y: auto; }
+
+  .gf-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.2rem; margin-bottom: 1.8rem; }
+  .gf-stat-card { background: white; padding: 1.4rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border-top: 3px solid var(--gf-primary); }
+  .gf-stat-icon { font-size: 1.8rem; margin-bottom: 0.6rem; }
+  .gf-stat-label { color: #666; font-size: 0.82rem; margin-bottom: 0.3rem; }
+  .gf-stat-value { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .gf-stat-hint { font-size: 0.78rem; color: #27ae60; font-weight: 600; }
+  .gf-stat-hint.down { color: #e74c3c; }
+
+  .gf-charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.2rem; margin-bottom: 1.8rem; }
+  .gf-card { background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 1.2rem; }
+  .gf-card.gf-no-pad-top { padding-top: 0; }
+  .gf-card-title { font-size: 1rem; font-weight: 700; margin-bottom: 1.2rem; }
+  .gf-card-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+
+  .gf-bar-chart { display: flex; align-items: flex-end; gap: 0.6rem; height: 180px; padding-top: 1.5rem; }
+  .gf-bar-chart-scroll { overflow-x: auto; }
+  .gf-bar-col { flex: 1; min-width: 28px; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; position: relative; }
+  .gf-bar { width: 70%; background: linear-gradient(135deg, var(--gf-primary), var(--gf-primary-light)); border-radius: 4px 4px 0 0; min-height: 2px; transition: height 0.3s; }
+  .gf-bar-value { font-size: 0.68rem; font-weight: 700; margin-bottom: 0.3rem; white-space: nowrap; }
+  .gf-bar-label { font-size: 0.7rem; color: #666; margin-top: 0.4rem; white-space: nowrap; }
+
+  .gf-progress-row { margin-bottom: 1.1rem; }
+  .gf-progress-top { display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.88rem; }
+  .gf-progress-value { font-weight: 700; }
+  .gf-progress-track { background: #f0f0f0; height: 8px; border-radius: 4px; overflow: hidden; }
+  .gf-progress-fill { background: linear-gradient(90deg, var(--gf-primary), var(--gf-primary-light)); height: 100%; border-radius: 4px; transition: width 0.4s; }
+
+  .gf-section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.4rem; flex-wrap: wrap; gap: 0.8rem; }
+  .gf-section-title { font-size: 1.25rem; font-weight: 700; }
+  .gf-header-actions { display: flex; gap: 0.7rem; align-items: center; }
+
+  .gf-btn { padding: 0.6rem 1.1rem; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem; transition: all 0.2s; }
+  .gf-btn-primary { background: var(--gf-primary); color: white; }
+  .gf-btn-primary:hover { background: #1f3810; }
+  .gf-btn-primary:disabled { background: #aaa; cursor: not-allowed; }
+  .gf-btn-secondary { background: var(--gf-bg); color: var(--gf-text); border: 1px solid var(--gf-border); }
+  .gf-btn-secondary:hover { background: #e8e8e8; }
+  .gf-btn-danger { background: #e74c3c; color: white; }
+  .gf-btn-danger:hover { background: #c0392b; }
+  .gf-btn-danger:disabled { background: #f1b5ae; cursor: not-allowed; }
+  .gf-btn-sm { padding: 0.4rem 0.8rem; font-size: 0.78rem; }
+
+  .gf-table-controls { display: flex; justify-content: space-between; align-items: center; padding: 1.1rem 1.5rem; border-bottom: 1px solid var(--gf-border); margin: 0 -1.5rem 0 -1.5rem; flex-wrap: wrap; gap: 0.7rem; }
+  .gf-result-count { font-size: 0.82rem; color: #666; }
+  .gf-select { padding: 0.5rem 0.9rem; border: 1px solid var(--gf-border); border-radius: 6px; font-size: 0.85rem; background: white; }
+
+  .gf-table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+  .gf-table thead { background: #f9f9f9; border-bottom: 2px solid var(--gf-border); }
+  .gf-table th { padding: 0.9rem 1rem; text-align: left; font-weight: 700; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.4px; color: #555; }
+  .gf-table td { padding: 0.9rem 1rem; border-bottom: 1px solid #f0f0f0; font-size: 0.86rem; }
+  .gf-table tbody tr:hover { background: #fafafa; }
+  .gf-mono { font-family: 'SF Mono', Consolas, monospace; font-size: 0.8rem; }
+  .gf-action-buttons { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .gf-stock-low { color: #e74c3c; font-weight: 600; }
+  .gf-muted { color: #999; }
+
+  .gf-badge-status { display: inline-block; padding: 0.3rem 0.7rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+  .badge-pending { background: #fff3cd; color: #856404; }
+  .badge-processing { background: #e2e3e5; color: #383d41; }
+  .badge-delivered { background: #d4edda; color: #155724; }
+  .badge-cancelled { background: #f8d7da; color: #721c24; }
+
+  .gf-status-select { padding: 0.4rem 0.6rem; border-radius: 4px; border: 1px solid var(--gf-border); font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+  .gf-status-toggle { border: none; cursor: pointer; padding: 0.35rem 0.7rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+  .gf-status-toggle.active { background: #d4edda; color: #155724; }
+  .gf-status-toggle.inactive { background: #f8d7da; color: #721c24; }
+
+  .gf-empty { text-align: center; padding: 2.5rem 1.5rem; color: #999; }
+  .gf-empty-icon { font-size: 2.4rem; margin-bottom: 0.7rem; }
+
+  .gf-pagination { display: flex; gap: 0.4rem; justify-content: center; padding: 1.2rem 0 0.2rem; flex-wrap: wrap; }
+  .gf-pagination button { padding: 0.4rem 0.8rem; border: 1px solid var(--gf-border); background: white; cursor: pointer; border-radius: 4px; font-weight: 600; font-size: 0.82rem; }
+  .gf-pagination button.active { background: var(--gf-primary); color: white; border-color: var(--gf-primary); }
+  .gf-pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .gf-modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: flex-start; justify-content: center; padding: 4vh 1rem; z-index: 2000; overflow-y: auto; }
+  .gf-modal-content { background: white; padding: 1.8rem; width: 100%; max-width: 580px; border-radius: 10px; max-height: 90vh; overflow-y: auto; }
+  .gf-modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.3rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--gf-border); }
+  .gf-modal-title { font-size: 1.15rem; font-weight: 700; }
+  .gf-close-btn { background: none; border: none; font-size: 1.7rem; cursor: pointer; color: #999; line-height: 1; }
+  .gf-close-btn:hover { color: var(--gf-text); }
+  .gf-modal-footer { display: flex; gap: 0.8rem; justify-content: flex-end; margin-top: 1.6rem; padding-top: 1rem; border-top: 1px solid var(--gf-border); }
+
+  .gf-field { margin-bottom: 1.2rem; display: flex; flex-direction: column; }
+  .gf-field-label { margin-bottom: 0.45rem; font-weight: 600; font-size: 0.85rem; display: block; }
+  .gf-field input, .gf-field select, .gf-field textarea,
+  .gf-order-line select, .gf-order-line input {
+    padding: 0.65rem 0.8rem; border: 1px solid var(--gf-border); border-radius: 6px; font-size: 0.86rem; font-family: inherit;
+  }
+  .gf-field input:focus, .gf-field select:focus, .gf-field textarea:focus { outline: none; border-color: var(--gf-primary); box-shadow: 0 0 0 3px rgba(45,80,22,0.1); }
+  .gf-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .gf-form-error { color: #e74c3c; font-size: 0.78rem; margin-top: 0.35rem; }
+  .gf-hint-text { font-size: 0.82rem; color: #856404; background: #fff3cd; padding: 0.6rem 0.8rem; border-radius: 6px; margin: -0.5rem 0 1rem; }
+  .gf-checkbox-row { display: flex; align-items: center; gap: 0.6rem; font-size: 0.88rem; margin-bottom: 1rem; cursor: pointer; }
+
+  .gf-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; font-size: 0.88rem; }
+  .gf-order-total { text-align: right; font-size: 1rem; padding-top: 0.6rem; }
+
+  .gf-order-line { display: grid; grid-template-columns: 2fr 80px 110px 36px; gap: 0.6rem; align-items: center; margin-bottom: 0.6rem; }
+  .gf-qty-input { width: 100%; }
+  .gf-line-total { font-size: 0.82rem; font-weight: 600; text-align: right; white-space: nowrap; }
+
+  .gf-settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; }
+
+  .gf-toast-stack { position: fixed; bottom: 1.5rem; right: 1.5rem; display: flex; flex-direction: column; gap: 0.6rem; z-index: 3000; }
+  .gf-toast { background: #27ae60; color: white; padding: 0.9rem 1.4rem; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-weight: 500; font-size: 0.86rem; animation: gf-slide-up 0.25s ease; }
+  .gf-toast.error { background: #e74c3c; }
+  @keyframes gf-slide-up { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  @media (max-width: 860px) {
+    .gf-root { grid-template-columns: 64px 1fr; }
+    .gf-sidebar-title, .gf-sidebar-header { display: none; }
+    .gf-nav-label { display: none; }
+    .gf-topbar { grid-column: 2; padding: 0 1rem; }
+    .gf-search input { width: 100px; }
+    .gf-form-row { grid-template-columns: 1fr; }
+    .gf-order-line { grid-template-columns: 1fr; }
+    .gf-detail-grid { grid-template-columns: 1fr; }
+  }
+`;
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<GreenFarmAdmin />);
+    </script>
+  </body>
+</html>
