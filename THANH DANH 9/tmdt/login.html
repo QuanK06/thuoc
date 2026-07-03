@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tài khoản - GreenFarm</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: #f5f7fa;
+        color: #2c3e50;
+        min-height: 100vh;
+      }
+      a {
+        text-decoration: none;
+      }
+
+      /* header */
+      .top-bar {
+        background: #2d5016;
+        color: white;
+        padding: 1rem 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .top-bar .logo {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .top-bar .back-link {
+        color: #ffc107;
+        font-weight: 500;
+      }
+
+      .container {
+        max-width: 900px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+
+      /* card dùng chung */
+      .card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        padding: 2rem;
+        margin-bottom: 2rem;
+      }
+
+      /* tab cho auth form */
+      .tabs {
+        display: flex;
+        border-bottom: 2px solid #eee;
+        margin-bottom: 2rem;
+      }
+      .tab {
+        flex: 1;
+        text-align: center;
+        padding: 0.8rem;
+        font-weight: 600;
+        color: #888;
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        transition: all 0.3s;
+      }
+      .tab.active {
+        color: #2d5016;
+        border-bottom-color: #2d5016;
+      }
+
+      .form-group {
+        margin-bottom: 1.2rem;
+      }
+      .form-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 0.3rem;
+        font-size: 0.9rem;
+      }
+      .form-group input {
+        width: 100%;
+        padding: 0.7rem;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 0.9rem;
+      }
+      .form-group input:focus {
+        outline: none;
+        border-color: #2d5016;
+        box-shadow: 0 0 0 3px rgba(45, 80, 22, 0.1);
+      }
+      .btn {
+        padding: 0.8rem 1.5rem;
+        background: #2d5016;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        cursor: pointer;
+        font-size: 0.95rem;
+        transition: background 0.3s;
+      }
+      .btn:hover {
+        background: #1f3810;
+      }
+      .btn-block {
+        width: 100%;
+      }
+      .btn-logout {
+        background: #e74c3c;
+      }
+      .btn-logout:hover {
+        background: #c0392b;
+      }
+
+      .error-msg {
+        color: #e74c3c;
+        font-size: 0.8rem;
+        margin-top: 0.3rem;
+        display: none;
+      }
+      .success-msg {
+        background: #d4edda;
+        color: #155724;
+        padding: 0.7rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        display: none;
+      }
+
+      /* profile */
+      .profile-header {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+      }
+      .avatar {
+        width: 80px;
+        height: 80px;
+        background: #2d5016;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.2rem;
+        color: white;
+        font-weight: 700;
+      }
+      .profile-info h2 {
+        margin-bottom: 0.3rem;
+        color: #2d5016;
+      }
+      .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin: 1.5rem 0;
+      }
+      .info-item {
+        background: #f9f9f9;
+        padding: 0.8rem;
+        border-radius: 8px;
+        font-size: 0.9rem;
+      }
+      .info-item strong {
+        display: block;
+        color: #555;
+        margin-bottom: 0.2rem;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+      }
+
+      /* orders */
+      .section-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        color: #2d5016;
+      }
+      .order-list {
+        margin-top: 1rem;
+      }
+      .order-item {
+        border: 1px solid #eee;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        transition: box-shadow 0.2s;
+      }
+      .order-item:hover {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      }
+      .order-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+      }
+      .order-id {
+        color: #2d5016;
+      }
+      .order-date {
+        color: #888;
+        font-size: 0.85rem;
+      }
+      .order-items {
+        color: #555;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+      }
+      .order-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .order-total {
+        font-weight: 700;
+        color: #2d5016;
+      }
+      .status-badge {
+        padding: 0.25rem 0.7rem;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        font-weight: 700;
+      }
+      .status-pending {
+        background: #fff3cd;
+        color: #856404;
+      }
+      .status-processing {
+        background: #cce5ff;
+        color: #004085;
+      }
+      .status-delivered {
+        background: #d4edda;
+        color: #155724;
+      }
+      .status-cancelled {
+        background: #f8d7da;
+        color: #721c24;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 2rem;
+        color: #999;
+      }
+      .empty-state .icon {
+        font-size: 3rem;
+        margin-bottom: 0.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top-bar">
+      <a href="danhmuc.html" class="logo">🌱 GreenFarm</a>
+      <a href="danhmuc.html" class="back-link">← Tiếp tục mua sắm</a>
+    </div>
+
+    <div class="container" id="app">
+      <!-- Sẽ được render bằng JavaScript -->
+    </div>
+
+    <script>
+      (function () {
+        const STORAGE_KEY = "greenfarm-db";
+        const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+
+        // ----- helpers -----
+        function getDb() {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            try {
+              return JSON.parse(raw);
+            } catch (e) {}
+          }
+          return {
+            categories: [],
+            products: [],
+            customers: [],
+            orders: [],
+            settings: {},
+          };
+        }
+
+        function saveDb(db) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        }
+
+        function formatVND(n) {
+          return (Number(n) || 0).toLocaleString("vi-VN") + "₫";
+        }
+
+        function formatDate(iso) {
+          const d = new Date(iso);
+          if (Number.isNaN(d.getTime())) return iso;
+          return d.toLocaleDateString("vi-VN");
+        }
+
+        function getStatusText(status) {
+          const map = {
+            pending: "Chờ xác nhận",
+            processing: "Đang xử lý",
+            delivered: "Đã giao",
+            cancelled: "Đã hủy",
+          };
+          return map[status] || status;
+        }
+
+        // ----- render -----
+        const app = document.getElementById("app");
+
+        if (currentUser) {
+          renderProfile(currentUser);
+        } else {
+          renderAuth();
+        }
+
+        // ========== PROFILE ==========
+        function renderProfile(user) {
+          const db = getDb();
+          const customer = db.customers.find((c) => c.id === user.id) || user;
+          const userOrders = db.orders
+            .filter((o) => o.customerId === user.id)
+            .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+          let ordersHtml = "";
+          if (userOrders.length === 0) {
+            ordersHtml =
+              '<div class="empty-state"><div class="icon">📋</div>Bạn chưa có đơn hàng nào.</div>';
+          } else {
+            ordersHtml = userOrders
+              .map((order) => {
+                const itemsList = order.items
+                  .map((it) => `${it.name} x${it.qty}`)
+                  .join(", ");
+                return `
+              <div class="order-item">
+                <div class="order-header">
+                  <span class="order-id">#${order.id.slice(-8).toUpperCase()}</span>
+                  <span class="order-date">${formatDate(order.date)}</span>
+                </div>
+                <div class="order-items">${itemsList}</div>
+                <div class="order-footer">
+                  <span class="order-total">${formatVND(order.total)}</span>
+                  <span class="status-badge status-${order.status}">${getStatusText(order.status)}</span>
+                </div>
+              </div>
+            `;
+              })
+              .join("");
+          }
+
+          app.innerHTML = `
+          <div class="card">
+            <div class="profile-header">
+              <div class="avatar">${customer.name.charAt(0).toUpperCase()}</div>
+              <div class="profile-info">
+                <h2>${customer.name}</h2>
+                <p>Thành viên từ ${formatDate(customer.createdAt)}</p>
+              </div>
+            </div>
+            <div class="info-grid">
+              <div class="info-item"><strong>Email</strong>${customer.email}</div>
+              <div class="info-item"><strong>Điện thoại</strong>${customer.phone}</div>
+              <div class="info-item"><strong>Địa chỉ</strong>${customer.address || "Chưa cập nhật"}</div>
+              <div class="info-item"><strong>Tổng đơn hàng</strong>${userOrders.length}</div>
+            </div>
+            <button class="btn btn-logout" onclick="logout()">🚪 Đăng xuất</button>
+          </div>
+
+          <div class="card">
+            <div class="section-title">📦 Đơn hàng của bạn</div>
+            ${ordersHtml}
+          </div>
+        `;
+        }
+
+        // ========== AUTH ==========
+        function renderAuth() {
+          app.innerHTML = `
+          <div class="card">
+            <div class="tabs">
+              <div id="tabLogin" class="tab active" data-tab="login">Đăng nhập</div>
+              <div id="tabRegister" class="tab" data-tab="register">Đăng ký</div>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" onsubmit="handleLogin(event)">
+              <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="loginEmail" placeholder="Nhập email của bạn" required>
+                <div class="error-msg" id="loginEmailError"></div>
+              </div>
+              <div class="form-group">
+                <label>Mật khẩu</label>
+                <input type="password" id="loginPassword" placeholder="Nhập mật khẩu" required>
+                <div class="error-msg" id="loginPasswordError"></div>
+              </div>
+              <button type="submit" class="btn btn-block">Đăng nhập</button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" onsubmit="handleRegister(event)" style="display:none;">
+              <div class="success-msg" id="registerSuccess"></div>
+              <div class="form-group">
+                <label>Họ và tên</label>
+                <input type="text" id="regName" placeholder="Nguyễn Văn A" required>
+                <div class="error-msg" id="regNameError"></div>
+              </div>
+              <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="regEmail" placeholder="example@email.com" required>
+                <div class="error-msg" id="regEmailError"></div>
+              </div>
+              <div class="form-group">
+                <label>Số điện thoại</label>
+                <input type="tel" id="regPhone" placeholder="0912345678" required>
+                <div class="error-msg" id="regPhoneError"></div>
+              </div>
+              <div class="form-group">
+                <label>Địa chỉ</label>
+                <input type="text" id="regAddress" placeholder="Tỉnh/Thành phố" required>
+                <div class="error-msg" id="regAddressError"></div>
+              </div>
+              <div class="form-group">
+                <label>Mật khẩu</label>
+                <input type="password" id="regPassword" placeholder="Tối thiểu 6 ký tự" required minlength="6">
+                <div class="error-msg" id="regPasswordError"></div>
+              </div>
+              <div class="form-group">
+                <label>Xác nhận mật khẩu</label>
+                <input type="password" id="regConfirmPassword" placeholder="Nhập lại mật khẩu" required>
+                <div class="error-msg" id="regConfirmPasswordError"></div>
+              </div>
+              <button type="submit" class="btn btn-block">Đăng ký</button>
+            </form>
+          </div>
+        `;
+
+          // Gắn sự kiện tab
+          document.querySelectorAll(".tab").forEach((tab) => {
+            tab.addEventListener("click", function () {
+              document
+                .querySelectorAll(".tab")
+                .forEach((t) => t.classList.remove("active"));
+              this.classList.add("active");
+              const target = this.dataset.tab;
+              document.getElementById("loginForm").style.display =
+                target === "login" ? "block" : "none";
+              document.getElementById("registerForm").style.display =
+                target === "register" ? "block" : "none";
+            });
+          });
+        }
+
+        // ----- LOGIN HANDLER -----
+        window.handleLogin = function (e) {
+          e.preventDefault();
+          // Xóa lỗi cũ
+          document
+            .querySelectorAll("#loginForm .error-msg")
+            .forEach((el) => (el.style.display = "none"));
+
+          const email = document.getElementById("loginEmail").value.trim();
+          const password = document.getElementById("loginPassword").value;
+          let valid = true;
+          if (!email) {
+            document.getElementById("loginEmailError").textContent =
+              "Vui lòng nhập email";
+            document.getElementById("loginEmailError").style.display = "block";
+            valid = false;
+          }
+          if (!password) {
+            document.getElementById("loginPasswordError").textContent =
+              "Vui lòng nhập mật khẩu";
+            document.getElementById("loginPasswordError").style.display =
+              "block";
+            valid = false;
+          }
+          if (!valid) return;
+
+          const db = getDb();
+          const customer = db.customers.find(
+            (c) => c.email === email && c.password === password,
+          );
+          if (!customer) {
+            document.getElementById("loginPasswordError").textContent =
+              "Email hoặc mật khẩu không đúng";
+            document.getElementById("loginPasswordError").style.display =
+              "block";
+            return;
+          }
+
+          // Lưu session
+          sessionStorage.setItem(
+            "currentUser",
+            JSON.stringify({
+              id: customer.id,
+              name: customer.name,
+              email: customer.email,
+              phone: customer.phone,
+              address: customer.address,
+            }),
+          );
+          window.location.reload();
+        };
+
+        // ----- REGISTER HANDLER -----
+        window.handleRegister = function (e) {
+          e.preventDefault();
+          document
+            .querySelectorAll("#registerForm .error-msg")
+            .forEach((el) => (el.style.display = "none"));
+          const name = document.getElementById("regName").value.trim();
+          const email = document.getElementById("regEmail").value.trim();
+          const phone = document.getElementById("regPhone").value.trim();
+          const address = document.getElementById("regAddress").value.trim();
+          const password = document.getElementById("regPassword").value;
+          const confirm = document.getElementById("regConfirmPassword").value;
+
+          let valid = true;
+          if (!name) {
+            showRegError("regNameError", "Vui lòng nhập họ tên");
+            valid = false;
+          }
+          if (!email || !/^\S+@\S+\.\S+$/.test(email)) {
+            showRegError("regEmailError", "Email không hợp lệ");
+            valid = false;
+          }
+          if (!/^\d{8,11}$/.test(phone)) {
+            showRegError("regPhoneError", "SĐT phải từ 8-11 số");
+            valid = false;
+          }
+          if (!address) {
+            showRegError("regAddressError", "Vui lòng nhập địa chỉ");
+            valid = false;
+          }
+          if (password.length < 6) {
+            showRegError("regPasswordError", "Mật khẩu ít nhất 6 ký tự");
+            valid = false;
+          }
+          if (password !== confirm) {
+            showRegError("regConfirmPasswordError", "Mật khẩu không khớp");
+            valid = false;
+          }
+          if (!valid) return;
+
+          const db = getDb();
+          if (db.customers.some((c) => c.email === email)) {
+            showRegError("regEmailError", "Email này đã được đăng ký");
+            return;
+          }
+
+          const newCustomer = {
+            id:
+              "cust-" +
+              Date.now().toString(36) +
+              "-" +
+              Math.random().toString(36).substr(2, 7),
+            name,
+            email,
+            phone,
+            address,
+            password: password, // demo only
+            createdAt: new Date().toISOString().slice(0, 10),
+          };
+          db.customers.push(newCustomer);
+          saveDb(db);
+
+          // Tự động đăng nhập
+          sessionStorage.setItem(
+            "currentUser",
+            JSON.stringify({
+              id: newCustomer.id,
+              name: newCustomer.name,
+              email: newCustomer.email,
+              phone: newCustomer.phone,
+              address: newCustomer.address,
+            }),
+          );
+
+          document.getElementById("registerSuccess").textContent =
+            "Đăng ký thành công! Đang chuyển hướng...";
+          document.getElementById("registerSuccess").style.display = "block";
+          setTimeout(() => window.location.reload(), 1000);
+        };
+
+        function showRegError(id, msg) {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = msg;
+            el.style.display = "block";
+          }
+        }
+
+        // ----- LOGOUT -----
+        window.logout = function () {
+          if (confirm("Bạn muốn đăng xuất?")) {
+            sessionStorage.removeItem("currentUser");
+            window.location.reload();
+          }
+        };
+      })();
+    </script>
+  </body>
+</html>
